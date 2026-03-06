@@ -1,0 +1,20 @@
+﻿using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Mappings;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace ArtemisBanking.Core.Aplication
+{
+    public static class ServicesRegistration
+    {
+        public static void AddApplicationLayerIoc(this IServiceCollection services)
+        {
+            services.AddAutoMapper(cfg => { }, typeof(GeneralProfile).Assembly);
+
+            #region Services IOC
+            #endregion
+
+        }
+    }
+}

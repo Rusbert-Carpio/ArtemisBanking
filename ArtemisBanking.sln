@@ -1,0 +1,55 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36908.2 d17.14
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking", "ArtemisBanking\ArtemisBanking.csproj", "{701C2CC3-B135-4C07-875F-05F2101E5363}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Core.Aplication", "ArtemisBanking.Core.Aplication\ArtemisBanking.Core.Aplication.csproj", "{C1EFAEB6-2589-40F2-9498-7A972B17DC8F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Core.Domain", "ArtemisBanking.Core.Domain\ArtemisBanking.Core.Domain.csproj", "{370707E6-0668-4616-986D-E93A7B593719}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Identity", "ArtemisBanking.Infrastruture.Identity\ArtemisBanking.Infrastructure.Identity.csproj", "{64FF96DC-BABA-4C8F-88B2-73145FED5B73}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Share", "ArtemisBanking.Infrastructure.Share\ArtemisBanking.Infrastructure.Share.csproj", "{69369CE4-B6FF-4512-8F90-BE484E9D26F8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Persistence", "ArtemisBanking.Infrastructure.Persistence\ArtemisBanking.Infrastructure.Persistence.csproj", "{B1B57C9F-35DA-4397-A36C-134BA18DA041}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{701C2CC3-B135-4C07-875F-05F2101E5363}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{701C2CC3-B135-4C07-875F-05F2101E5363}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{701C2CC3-B135-4C07-875F-05F2101E5363}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{701C2CC3-B135-4C07-875F-05F2101E5363}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C1EFAEB6-2589-40F2-9498-7A972B17DC8F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C1EFAEB6-2589-40F2-9498-7A972B17DC8F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C1EFAEB6-2589-40F2-9498-7A972B17DC8F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C1EFAEB6-2589-40F2-9498-7A972B17DC8F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{370707E6-0668-4616-986D-E93A7B593719}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{370707E6-0668-4616-986D-E93A7B593719}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{370707E6-0668-4616-986D-E93A7B593719}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{370707E6-0668-4616-986D-E93A7B593719}.Release|Any CPU.Build.0 = Release|Any CPU
+		{64FF96DC-BABA-4C8F-88B2-73145FED5B73}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{64FF96DC-BABA-4C8F-88B2-73145FED5B73}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{64FF96DC-BABA-4C8F-88B2-73145FED5B73}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{64FF96DC-BABA-4C8F-88B2-73145FED5B73}.Release|Any CPU.Build.0 = Release|Any CPU
+		{69369CE4-B6FF-4512-8F90-BE484E9D26F8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{69369CE4-B6FF-4512-8F90-BE484E9D26F8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{69369CE4-B6FF-4512-8F90-BE484E9D26F8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{69369CE4-B6FF-4512-8F90-BE484E9D26F8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1B57C9F-35DA-4397-A36C-134BA18DA041}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1B57C9F-35DA-4397-A36C-134BA18DA041}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1B57C9F-35DA-4397-A36C-134BA18DA041}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1B57C9F-35DA-4397-A36C-134BA18DA041}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {3277D516-C9BA-421E-9239-BE6D2252BDCF}
+	EndGlobalSection
+EndGlobal
