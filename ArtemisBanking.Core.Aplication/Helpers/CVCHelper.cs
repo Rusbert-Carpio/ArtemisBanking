@@ -3,7 +3,7 @@ using System.Text;
 
 namespace InvestmentApp.Core.Application.Helpers
 {
-    public static class PasswordEncryptation
+    public static class CVCHelper
     {
         public static string ComputeSha256Hash(string password)
         {

@@ -142,7 +142,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             var user = new ApplicationUser
             {
-                Id = Guid.NewGuid().ToString(),
+                //Id = vm.Id,
                 FirstName = vm.FirstName,
                 LastName = vm.LastName,
                 Identification = vm.IdCard,

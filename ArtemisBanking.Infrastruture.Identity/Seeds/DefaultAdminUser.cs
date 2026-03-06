@@ -17,7 +17,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Seeds
                     UserName = "Kimetsu23",
                     Email = "20242517@itla.edu.do",
                     EmailConfirmed = true,
-                    Name = "Geraldino",
+                    FirstName = "Geraldino",
                     LastName = "Geraldo",
                     CreatedById = "",
                     CreatedDate = DateTime.Now,

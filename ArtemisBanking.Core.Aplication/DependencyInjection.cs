@@ -6,7 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace ArtemisBanking.Core.Aplication
 {
-    public static class ServicesRegistration
+    public static class DependencyInjection
     {
         public static void AddApplicationLayerIoc(this IServiceCollection services)
         {
