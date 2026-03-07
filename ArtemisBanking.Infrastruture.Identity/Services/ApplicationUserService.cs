@@ -3,13 +3,13 @@ using ArtemisBanking.Core.Aplication.Dtos;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Application.ViewModels;
-using ArtemisBanking.Core.Domain.Entities;
+using ArtemisBanking.Infrastructure.Identity.Entities;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
-namespace ArtemisBanking.Core.Aplication.Services
+namespace ArtemisBanking.Infrastructure.Identity.Services
 {
     public class ApplicationUserService : IApplicationUserService
     {
@@ -145,7 +145,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 //Id = vm.Id,
                 FirstName = vm.FirstName,
                 LastName = vm.LastName,
-                Identification = vm.IdCard,
+                Identification = vm.Identification,
                 UserName = vm.UserName,
                 Email = vm.Email,
                 IsActive = false,
@@ -185,7 +185,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             user.FirstName = vm.FirstName;
             user.LastName = vm.LastName;
-            user.Identification = vm.IdCard;
+            user.Identification = vm.Identification;
             user.Email = vm.Email;
             user.UserName = vm.UserName;
 

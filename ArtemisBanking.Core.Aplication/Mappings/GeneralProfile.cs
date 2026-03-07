@@ -1,6 +1,8 @@
-﻿using AutoMapper;
-using ArtemisBanking.Core.Aplication.Dtos;
+﻿using ArtemisBanking.Core.Aplication.Dtos;
 using ArtemisBanking.Core.Aplication.ViewModels;
+using ArtemisBanking.Core.Application.ViewModels;
+using AutoMapper;
+using System.Transactions;
 
 namespace ArtemisBanking.Core.Aplication.Mappings
 {
@@ -8,18 +10,30 @@ namespace ArtemisBanking.Core.Aplication.Mappings
     {
         public GeneralProfile()
         {
-            #region ApplicationUser
-            //CreateMap<ApplicationUser, ApplicationUserDto>().ReverseMap();
-            //CreateMap<ApplicationUser, ApplicationUserViewModel>()
-            //    .ForMember(dest => dest.Password, opt => opt.Ignore())
-            //    .ForMember(dest => dest.ConfirmPassword, opt => opt.Ignore())
-            //    .ForMember(dest => dest.ProfilePicture, opt => opt.Ignore())
-            //    .ReverseMap()
-            //    .ForMember(dest => dest.Posts, opt => opt.Ignore())
-            //    .ForMember(dest => dest.Comments, opt => opt.Ignore())
-            //    .ForMember(dest => dest.Reactions, opt => opt.Ignore());
+
+            #region SavingsAccount
             #endregion
 
+            #region Transaction
+            #endregion
+
+            #region Loan
+            #endregion
+
+            #region AmortizationSchedule
+            #endregion
+
+            #region CreditCard
+            #endregion
+
+            #region CardConsumption
+            #endregion
+
+            #region Beneficiary
+            #endregion
+
+            #region Commerce
+            #endregion
         }
     }
 }

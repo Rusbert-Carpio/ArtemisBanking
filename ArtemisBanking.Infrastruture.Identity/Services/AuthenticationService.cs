@@ -2,13 +2,13 @@
 using ArtemisBanking.Core.Aplication.Dtos;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
-using ArtemisBanking.Core.Domain.Entities;
+using ArtemisBanking.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
-namespace ArtemisBanking.Core.Aplication.Services
-{
+namespace ArtemisBanking.Infrastructure.Identity.Services
+{ 
     public class AuthenticationService : IAuthenticationService
     {
         private readonly IHttpContextAccessor _httpContextAccessor;

@@ -1,16 +1,10 @@
-﻿using ArtemisBanking.Core.Domain.Entities;
+﻿using ArtemisBanking.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
+using Microsoft.EntityFrameworkCore; 
 using System.Reflection;
-using System.Reflection.Emit;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace ArtemisBanking.Infrastuture.Persistence.Contexts
+namespace ArtemisBanking.Infrastuture.Identity.Contexts
 {
     public class IdentityDbContext : IdentityDbContext<ApplicationUser>
     {

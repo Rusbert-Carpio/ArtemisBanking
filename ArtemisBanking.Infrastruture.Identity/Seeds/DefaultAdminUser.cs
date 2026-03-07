@@ -1,5 +1,5 @@
 ﻿
-using ArtemisBanking.Core.Domain.Entities;
+using ArtemisBanking.Infrastructure.Identity.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace ArtemisBanking.Infrastructure.Identity.Seeds
@@ -19,6 +19,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Seeds
                     EmailConfirmed = true,
                     FirstName = "Geraldino",
                     LastName = "Geraldo",
+                    Identification = "00000000000",
                     CreatedById = "",
                     CreatedDate = DateTime.Now,
                     PhoneNumber = "8496339429",

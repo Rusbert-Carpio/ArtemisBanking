@@ -1,0 +1,309 @@
+﻿<!-- Views/Login/Index.cshtml -->
+@model ArtemisBanking.Core.Application.ViewModels.LoginViewModel
+@{
+    Layout = null;
+    ViewData["Title"] = "Iniciar Sesión";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Artemis Banking</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <style>
+        :root {
+            --primary: #0f2847;
+            --accent: #c9a84c;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+            background: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-wrapper {
+            display: flex;
+            width: 900px;
+            max-width: 96vw;
+            min-height: 520px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+        }
+
+        /* Panel izquierdo decorativo */
+        .login-panel-left {
+            flex: 1;
+            background: linear-gradient(145deg, #1a3d6e 0%, #0f2847 60%, #081a30 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .login-panel-left::before {
+                content: '';
+                position: absolute;
+                width: 300px;
+                height: 300px;
+                border-radius: 50%;
+                background: rgba(201,168,76,0.06);
+                top: -80px;
+                right: -80px;
+            }
+
+            .login-panel-left::after {
+                content: '';
+                position: absolute;
+                width: 200px;
+                height: 200px;
+                border-radius: 50%;
+                background: rgba(201,168,76,0.04);
+                bottom: -60px;
+                left: -60px;
+            }
+
+        .brand-logo {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .brand-title {
+            color: #fff;
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0;
+            text-align: center;
+        }
+
+        .brand-subtitle {
+            color: var(--accent);
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin: 6px 0 0;
+            text-align: center;
+        }
+
+        .brand-divider {
+            width: 40px;
+            height: 2px;
+            background: var(--accent);
+            margin: 24px auto;
+            border-radius: 2px;
+        }
+
+        .brand-desc {
+            color: rgba(255,255,255,0.45);
+            font-size: 0.8rem;
+            text-align: center;
+            line-height: 1.7;
+            max-width: 220px;
+        }
+
+        /* Panel derecho formulario */
+        .login-panel-right {
+            width: 380px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 48px 40px;
+        }
+
+        .login-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0 0 6px;
+        }
+
+        .login-subtitle {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin: 0 0 32px;
+        }
+
+        .form-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #475569;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+            .form-control:focus {
+                border-color: var(--accent);
+                box-shadow: 0 0 0 3px rgba(201,168,76,0.12);
+            }
+
+        .input-group .form-control {
+            border-right: none;
+        }
+
+        .input-group .btn-outline-secondary {
+            border: 1.5px solid #e2e8f0;
+            border-left: none;
+            border-radius: 0 8px 8px 0;
+            background: #f8fafc;
+            color: #94a3b8;
+        }
+
+            .input-group .btn-outline-secondary:hover {
+                color: var(--primary);
+            }
+
+        .btn-login {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 11px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100%;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 8px;
+        }
+
+            .btn-login:hover {
+                background: #1a3d6e;
+                transform: translateY(-1px);
+            }
+
+            .btn-login:active {
+                transform: translateY(0);
+            }
+
+        .forgot-link {
+            font-size: 0.8rem;
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .forgot-link:hover {
+                color: #a07830;
+                text-decoration: underline;
+            }
+
+        .text-danger {
+            font-size: 0.78rem;
+        }
+
+        @@media (max-width: 680px) {
+            .login-panel-left {
+                display: none;
+            }
+
+            .login-panel-right {
+                width: 100%;
+                padding: 36px 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-wrapper">
+
+        <div class="login-panel-left">
+            <div class="brand-logo">🏦</div>
+            <h1 class="brand-title">Artemis Banking</h1>
+            <p class="brand-subtitle">Sistema Bancario</p>
+            <div class="brand-divider"></div>
+            <p class="brand-desc">
+                Plataforma segura para la gestión integral de productos financieros.
+            </p>
+        </div>
+
+        <div class="login-panel-right">
+            <h2 class="login-title">Bienvenido</h2>
+            <p class="login-subtitle">Ingresa tus credenciales para continuar</p>
+
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger py-2 mb-3" style="font-size:0.82rem; border-radius:8px;">
+                    <i class="bi bi-exclamation-circle me-1"></i>
+                    @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                </div>
+            }
+
+            <form asp-action="Index" asp-controller="Login" method="post">
+                @Html.AntiForgeryToken()
+
+                <div class="mb-3">
+                    <label asp-for="UserName" class="form-label">Usuario</label>
+                    <input asp-for="UserName"
+                           class="form-control"
+                           placeholder="Nombre de usuario"
+                           autocomplete="username" />
+                    <span asp-validation-for="UserName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-1">
+                    <label asp-for="Password" class="form-label">Contraseña</label>
+                    <div class="input-group">
+                        <input asp-for="Password"
+                               class="form-control"
+                               type="password"
+                               id="passwordInput"
+                               placeholder="••••••••"
+                               autocomplete="current-password" />
+                        <button class="btn btn-outline-secondary"
+                                type="button"
+                                onclick="togglePassword()">
+                            <i class="bi bi-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="text-danger"></span>
+                </div>
+
+                <div class="text-end mb-4">
+                    <a asp-action="ForgotPassword" asp-controller="Login"
+                       class="forgot-link">
+                        ¿Olvidaste tu contraseña?
+                    </a>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function togglePassword() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('eyeIcon');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.className = 'bi bi-eye-slash';
+            } else {
+                input.type = 'password';
+                icon.className = 'bi bi-eye';
+            }
+        }
+    </script>
+</body>
+</html>

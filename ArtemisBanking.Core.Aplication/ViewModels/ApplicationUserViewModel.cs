@@ -16,7 +16,7 @@ namespace ArtemisBanking.Core.Aplication.ViewModels
         public string LastName { get; set; }
 
         [Required(ErrorMessage = "La cédula es requerida.")]
-        public string IdCard { get; set; }
+        public string Identification { get; set; }
 
         [Required(ErrorMessage = "El correo es requerido.")]
         [EmailAddress(ErrorMessage = "Correo no válido.")]
