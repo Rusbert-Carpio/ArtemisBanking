@@ -1,14 +1,7 @@
 ﻿using ArtemisBanking.Core.Domain.SharedInterfaces;
 using Microsoft.AspNetCore.Identity;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Xml.Linq;
-using static System.Collections.Specialized.BitVector32;
 
-namespace ArtemisBanking.Core.Domain.Entities
+namespace ArtemisBanking.Infrastructure.Identity.Entities
 {
     public class ApplicationUser : IdentityUser, IDefaultEntity
     {

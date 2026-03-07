@@ -24,10 +24,4 @@
     <ProjectReference Include="..\ArtemisBanking.Infrastruture.Identity\ArtemisBanking.Infrastructure.Identity.csproj" />
   </ItemGroup>
 
-
-	<ItemGroup>
-	  <Folder Include="Views\Client\" />
-	  <Folder Include="Views\Teller\" />
-	</ItemGroup>
-
 </Project>

@@ -7,7 +7,7 @@ using System.Net.Mail;
 using System.Text;
 using SmtpClient = MailKit.Net.Smtp.SmtpClient;
 
-namespace ArtemisBanking.Core.Aplication.Services
+namespace ArtemisBanking.Infrastructure.Shared.Services
 {
     public class EmailService : IEmailService
     {

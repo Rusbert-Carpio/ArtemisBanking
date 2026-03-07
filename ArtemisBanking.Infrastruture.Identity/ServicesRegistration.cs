@@ -1,8 +1,10 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Services;
-using ArtemisBanking.Core.Domain.Entities;
+using ArtemisBanking.Core.Aplication.Mappings;
+using ArtemisBanking.Infrastructure.Identity.Entities;
+using ArtemisBanking.Infrastructure.Identity.Mappings;
 using ArtemisBanking.Infrastructure.Identity.Seeds;
-using ArtemisBanking.Infrastuture.Persistence.Contexts;
+using ArtemisBanking.Infrastructure.Identity.Services;
+using ArtemisBanking.Infrastuture.Identity.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -15,6 +17,8 @@ namespace ArtemisBanking.Infrastructure.Identity
         //Extension method - Decorator pattern
         public static void AddIdentityLayerIocForWebApp(this IServiceCollection services, IConfiguration config)
         {
+           services.AddAutoMapper(cfg => { }, typeof(IdentityProfile).Assembly);
+
             GeneralConfiguration(services, config);
 
             #region Identity 
