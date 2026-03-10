@@ -31,7 +31,7 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // Inherited
         public bool IsDeleted { get; set; }
-        public String CreatedById { get; set; } = string.Empty;
+       public required string CreatedById { get; set; }
         public DateTime CreatedDate { get; set; }
 
         // Navigation Properties

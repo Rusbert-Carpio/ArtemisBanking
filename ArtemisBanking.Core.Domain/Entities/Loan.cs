@@ -37,11 +37,11 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // Inherited
         public bool IsDeleted { get; set; }
-        public string CreatedById { get; set; } = string.Empty;
+       public required string CreatedById { get; set; }
         public DateTime CreatedDate { get; set; }
 
         // Navigation Properties
-        public ICollection<LoanInstallment> Installments { get; set; } = new List<LoanInstallment>();
-        public ICollection<Transaction> Transactions { get; set; } = new List<Transaction>();
+        public ICollection<LoanInstallment>? Installments { get; set; }
+        public ICollection<Transaction>? Transactions { get; set; }
     }
 }

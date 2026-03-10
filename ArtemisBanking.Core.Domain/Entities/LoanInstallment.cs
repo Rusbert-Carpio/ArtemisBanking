@@ -29,7 +29,7 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // Inherited
         public bool IsDeleted { get; set; }
-        public string CreatedById { get; set; } = string.Empty;
+       public required string CreatedById { get; set; }
         public DateTime CreatedDate { get; set; }                   // This can refer to paymentDate
 
         // Navigation Properties
