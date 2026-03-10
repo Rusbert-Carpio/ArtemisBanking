@@ -1,7 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Mappings;
+using ArtemisBanking.Infraestructure.Identity.Services;
 using ArtemisBanking.Infrastructure.Identity.Entities;
-using ArtemisBanking.Infrastructure.Identity.Mappings;
 using ArtemisBanking.Infrastructure.Identity.Seeds;
 using ArtemisBanking.Infrastructure.Identity.Services;
 using ArtemisBanking.Infrastuture.Identity.Contexts;
@@ -17,8 +16,6 @@ namespace ArtemisBanking.Infrastructure.Identity
         //Extension method - Decorator pattern
         public static void AddIdentityLayerIocForWebApp(this IServiceCollection services, IConfiguration config)
         {
-           services.AddAutoMapper(cfg => { }, typeof(IdentityProfile).Assembly);
-
             GeneralConfiguration(services, config);
 
             #region Identity 
@@ -64,6 +61,8 @@ namespace ArtemisBanking.Infrastructure.Identity
             #region Services
             services.AddScoped<IApplicationUserService, ApplicationUserService>();
             services.AddScoped<IAuthenticationService, AuthenticationService>();
+            services.AddScoped<IAccountServiceForWebApp, AccountServiceForWebApp>();
+            services.AddScoped<IAccountServiceForWebApi, AccountServiceForWebApi>();
             #endregion
         }
 

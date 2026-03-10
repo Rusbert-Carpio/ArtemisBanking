@@ -1,5 +1,4 @@
-﻿
-using ArtemisBanking.Core.Aplication.Dtos;
+﻿using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Infrastructure.Identity.Entities;

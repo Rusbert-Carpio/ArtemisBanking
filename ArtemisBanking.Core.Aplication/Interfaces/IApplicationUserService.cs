@@ -1,4 +1,4 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos;
+﻿using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Application.ViewModels;
 using Microsoft.AspNetCore.Http;
@@ -20,14 +20,15 @@ namespace ArtemisBanking.Core.Aplication.Interfaces
         Task<bool> UserNameExistsAsync(string userName);
         Task<bool> EmailExistsAsync(string email);
 
-        Task<ApplicationUserDto> LoginAsync(LoginViewModel vm);
-        Task LogoutAsync();
+        //Task<ApplicationUserDto> LoginAsync(LoginViewModel vm);
+        //Task LogoutAsync();
 
         Task CreateUserAsync(ApplicationUserViewModel vm);
         Task UpdateUserAsync(ApplicationUserViewModel vm);
         Task ChangeStatusAsync(string id);
+        Task ActivateAccountAsync(string userId, string encodedToken);
 
-        Task ActivateAccountAsync(string token);
+        //Task ActivateAccountAsync(string token);
         Task RequestPasswordResetAsync(string userName);
         Task ResetPasswordAsync(ResetPasswordViewModel vm);
         Task<ApplicationUserDto> GetLoggedUserAsync();

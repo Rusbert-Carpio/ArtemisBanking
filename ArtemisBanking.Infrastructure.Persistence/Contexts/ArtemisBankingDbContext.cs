@@ -1,4 +1,5 @@
 ﻿
+using ArtemisBanking.Core.Domain.Entities;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -15,7 +16,13 @@ namespace ArtemisBanking.Infrastuture.Persistence.Contexts
         public ArtemisBankingDbContext(DbContextOptions<ArtemisBankingDbContext> options) : base(options) { }
 
         //public DbSet<ApplicationUser> ApplicationUser { get; set; }
-  
+        public DbSet<SavingAccount> SavingAccounts { get; set; }
+        public DbSet<AccountTransaction> AccountTransactions { get; set; }
+        public DbSet<Beneficiary> Beneficiaries { get; set; }
+        public DbSet<CreditCard> CreditCards { get; set; }
+        public DbSet<CreditCardTransaction> CreditCardTransactions { get; set; }
+        public DbSet<Loan> Loans { get; set; }
+        public DbSet<LoanInstallment> LoanInstallments { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

@@ -1,35 +1,38 @@
-﻿using AutoMapper;
-using ArtemisBanking.Core.Aplication.Dtos;
+﻿using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Application.ViewModels;
-using ArtemisBanking.Infrastructure.Identity.Entities;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
+using ArtemisBanking.Infrastructure.Identity.Entities;
+using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Logging;
 using System.Security.Claims;
+using System.Text;
 
 namespace ArtemisBanking.Infrastructure.Identity.Services
 {
     public class ApplicationUserService : IApplicationUserService
     {
-        private readonly UserManager<ApplicationUser> _userManager;
-        private readonly SignInManager<ApplicationUser> _signInManager;
+        protected readonly UserManager<ApplicationUser> _userManager;
+        protected readonly SignInManager<ApplicationUser> _signInManager;
+        protected readonly ILogger<ApplicationUserService> _logger;
+        protected readonly IEmailService _emailService;
         private readonly IHttpContextAccessor _httpContextAccessor;
-        private readonly IMapper _mapper;
-        private readonly IEmailService _emailService;
 
         public ApplicationUserService(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
-            IHttpContextAccessor httpContextAccessor,
-            IMapper mapper,
-            IEmailService emailService)
+            ILogger<ApplicationUserService> logger,
+            IEmailService emailService,
+            IHttpContextAccessor httpContextAccessor)
         {
             _userManager = userManager;
             _signInManager = signInManager;
+            _logger = logger;
             _httpContextAccessor = httpContextAccessor;
-            _mapper = mapper;
             _emailService = emailService;
         }
         public async Task<ApplicationUserDto> GetByIdAsync(string id)
@@ -37,10 +40,8 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             var user = await _userManager.FindByIdAsync(id);
             if (user == null || user.IsDeleted) return null;
 
-            var dto = _mapper.Map<ApplicationUserDto>(user);
             var roles = await _userManager.GetRolesAsync(user);
-            dto.UserType = roles.FirstOrDefault();
-            return dto;
+            return MapToDto(user, roles.FirstOrDefault());
         }
 
         public async Task<ApplicationUserDto> GetByUserNameAsync(string userName)
@@ -48,10 +49,8 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             var user = await _userManager.FindByNameAsync(userName);
             if (user == null || user.IsDeleted) return null;
 
-            var dto = _mapper.Map<ApplicationUserDto>(user);
             var roles = await _userManager.GetRolesAsync(user);
-            dto.UserType = roles.FirstOrDefault();
-            return dto;
+            return MapToDto(user, roles.FirstOrDefault());
         }
 
         public async Task<List<ApplicationUserDto>> GetAllAsync()
@@ -61,15 +60,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
                 .OrderByDescending(u => u.CreatedDate)
                 .ToList();
 
-            var result = new List<ApplicationUserDto>();
-            foreach (var user in users)
-            {
-                var dto = _mapper.Map<ApplicationUserDto>(user);
-                var roles = await _userManager.GetRolesAsync(user);
-                dto.UserType = roles.FirstOrDefault();
-                result.Add(dto);
-            }
-            return result;
+            return await MapUsersWithRolesAsync(users);
         }
 
         public async Task<List<ApplicationUserDto>> GetAllActiveAsync()
@@ -79,15 +70,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
                 .OrderByDescending(u => u.CreatedDate)
                 .ToList();
 
-            var result = new List<ApplicationUserDto>();
-            foreach (var user in users)
-            {
-                var dto = _mapper.Map<ApplicationUserDto>(user);
-                var roles = await _userManager.GetRolesAsync(user);
-                dto.UserType = roles.FirstOrDefault();
-                result.Add(dto);
-            }
-            return result;
+            return await MapUsersWithRolesAsync(users);
         }
 
         public async Task<bool> UserNameExistsAsync(string userName)
@@ -101,35 +84,6 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             var user = await _userManager.FindByEmailAsync(email);
             return user != null && !user.IsDeleted;
         }
-
-
-        public async Task<ApplicationUserDto> LoginAsync(LoginViewModel vm)
-        {
-            var user = await _userManager.FindByNameAsync(vm.UserName);
-
-            if (user == null || user.IsDeleted)
-                throw new Exception("Usuario o contraseña incorrectos.");
-
-            if (!user.IsActive)
-                throw new Exception("Su cuenta está inactiva. Active su cuenta mediante el enlace enviado a su correo electrónico.");
-
-            var result = await _signInManager
-                .PasswordSignInAsync(user, vm.Password, false, false);
-
-            if (!result.Succeeded)
-                throw new Exception("Usuario o contraseña incorrectos.");
-
-            var dto = _mapper.Map<ApplicationUserDto>(user);
-            var roles = await _userManager.GetRolesAsync(user);
-            dto.UserType = roles.FirstOrDefault();
-            return dto;
-        }
-
-        public async Task LogoutAsync()
-        {
-            await _signInManager.SignOutAsync();
-        }
-
         public async Task CreateUserAsync(ApplicationUserViewModel vm)
         {
             if (await UserNameExistsAsync(vm.UserName))
@@ -140,20 +94,21 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
 
             var loggedUser = await GetLoggedUserAsync();
 
+            bool isCustomer = vm.UserType == "Customer";
+
             var user = new ApplicationUser
             {
-                //Id = vm.Id,
                 FirstName = vm.FirstName,
                 LastName = vm.LastName,
                 Identification = vm.Identification,
                 UserName = vm.UserName,
                 Email = vm.Email,
-                IsActive = false,
+                IsActive = !isCustomer,
+                EmailConfirmed = !isCustomer, 
                 IsDeleted = false,
                 CreatedDate = DateTime.UtcNow,
                 CreatedById = loggedUser?.Id ?? "system",
-                ParentApplicationUserId = loggedUser?.Id,
-                ActivationToken = Guid.NewGuid().ToString()
+                ParentApplicationUserId = loggedUser?.Id
             };
 
             var result = await _userManager.CreateAsync(user, vm.Password);
@@ -165,8 +120,14 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
 
             await _userManager.AddToRoleAsync(user, vm.UserType);
 
-            await _emailService.SendActivationEmailAsync(
-                user.Email, user.UserName, user.ActivationToken);
+            if (isCustomer)
+            {
+                var rawToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
+                //Activar despues que este listo el gmail
+                //await _emailService.SendActivationEmailAsync(
+                //    user.Email, user.UserName, user.Id, encodedToken);
+            }
         }
 
         public async Task UpdateUserAsync(ApplicationUserViewModel vm)
@@ -216,19 +177,19 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             user.IsActive = !user.IsActive;
             await _userManager.UpdateAsync(user);
         }
-
-        public async Task ActivateAccountAsync(string token)
+        public async Task ActivateAccountAsync(string userId, string encodedToken)
         {
-            var user = _userManager.Users
-                .FirstOrDefault(u => u.ActivationToken == token && !u.IsDeleted);
-
-            if (user == null)
+            var user = await _userManager.FindByIdAsync(userId);
+            if (user == null || user.IsDeleted)
                 throw new Exception("Token de activación inválido.");
 
-            user.IsActive = true;
-            user.EmailConfirmed = true;
-            user.ActivationToken = null;
+            var rawToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(encodedToken));
 
+            var result = await _userManager.ConfirmEmailAsync(user, rawToken);
+            if (!result.Succeeded)
+                throw new Exception("Token de activación inválido o expirado.");
+
+            user.IsActive = true;
             await _userManager.UpdateAsync(user);
         }
 
@@ -239,42 +200,54 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
                 throw new Exception("No existe un usuario con ese nombre de usuario.");
 
             user.IsActive = false;
-            user.PasswordResetToken = Guid.NewGuid().ToString();
-            user.PasswordResetTokenExpiry = DateTime.UtcNow.AddHours(24);
-
             await _userManager.UpdateAsync(user);
 
-            await _emailService.SendPasswordResetEmailAsync(
-                user.Email, user.UserName, user.PasswordResetToken);
+            var rawToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
+
+            //Activar despues que este listo el gmail
+            //await _emailService.SendPasswordResetEmailAsync(
+            //    user.Email, user.UserName, user.Id, encodedToken);
         }
 
         public async Task ResetPasswordAsync(ResetPasswordViewModel vm)
         {
-            var user = _userManager.Users
-                .FirstOrDefault(u => u.PasswordResetToken == vm.Token && !u.IsDeleted);
+            var user = await _userManager.FindByIdAsync(vm.UserId);
+            if (user == null || user.IsDeleted)
+                throw new Exception("Usuario no encontrado.");
 
-            if (user == null)
-                throw new Exception("Token inválido o expirado.");
+            var rawToken = Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(vm.Token));
 
-            if (user.PasswordResetTokenExpiry.HasValue &&
-                user.PasswordResetTokenExpiry.Value < DateTime.UtcNow)
-                throw new Exception("El token ha expirado. Por favor, solicite uno nuevo.");
-
-            var resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
-            var result = await _userManager.ResetPasswordAsync(user, resetToken, vm.Password);
-
+            var result = await _userManager.ResetPasswordAsync(user, rawToken, vm.Password);
             if (!result.Succeeded)
             {
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
-                throw new Exception($"Error al cambiar contraseña: {errors}");
+                throw new Exception($"Token inválido o expirado: {errors}");
             }
 
             user.IsActive = true;
-            user.PasswordResetToken = null;
-            user.PasswordResetTokenExpiry = null;
-
             await _userManager.UpdateAsync(user);
         }
+
+        protected ApplicationUserDto MapToDto(ApplicationUser user, string? role = null)
+        {
+            return new ApplicationUserDto
+            {
+                Id = user.Id,
+                FirstName = user.FirstName,
+                LastName = user.LastName,
+                Identification = user.Identification,
+                Email = user.Email,
+                UserName = user.UserName,
+                UserType = role,
+                IsActive = user.IsActive,
+                IsDeleted = user.IsDeleted,
+                CreatedById = user.CreatedById,
+                CreatedDate = user.CreatedDate,
+                ParentApplicationUserId = user.ParentApplicationUserId
+            };
+        }
+
         public async Task<ApplicationUserDto> GetLoggedUserAsync()
         {
             var userId = _httpContextAccessor.HttpContext?.User?
@@ -282,6 +255,17 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
 
             if (userId == null) return null;
             return await GetByIdAsync(userId);
+        }
+
+        private async Task<List<ApplicationUserDto>> MapUsersWithRolesAsync(List<ApplicationUser> users)
+        {
+            var result = new List<ApplicationUserDto>();
+            foreach (var user in users)
+            {
+                var roles = await _userManager.GetRolesAsync(user);
+                result.Add(MapToDto(user, roles.FirstOrDefault()));
+            }
+            return result;
         }
     }
 }

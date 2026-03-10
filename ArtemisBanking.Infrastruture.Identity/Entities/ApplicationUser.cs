@@ -10,9 +10,9 @@ namespace ArtemisBanking.Infrastructure.Identity.Entities
         public string Identification { get; set; }
         public string? ParentApplicationUserId { get; set; }
 
-        public string? ActivationToken { get; set; }
-        public string? PasswordResetToken { get; set; }
-        public DateTime? PasswordResetTokenExpiry { get; set; }
+        //public string? ActivationToken { get; set; }
+        //public string? PasswordResetToken { get; set; }
+        //public DateTime? PasswordResetTokenExpiry { get; set; }
 
         public bool IsActive { get; set; }
         public bool IsDeleted { get; set; }

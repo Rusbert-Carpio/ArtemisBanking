@@ -1,8 +1,8 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Infrastructure.Shared.Services;
 using ArtemisBanking.Core.Aplication.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using ArtemisBanking.Infrastructure.Share.Services;
 
 namespace ArtemisBanking.Infrastructure.Shared
 {

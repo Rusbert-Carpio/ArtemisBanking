@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ArtemisBanking.Core.Aplication.Dtos
+namespace ArtemisBanking.Core.Aplication.Dtos.User
 {
     public class ApplicationUserDto
     {
@@ -25,5 +25,8 @@ namespace ArtemisBanking.Core.Aplication.Dtos
         public string? CreatedById { get; set; }
         public DateTime CreatedDate { get; set; }
         public string? ParentApplicationUserId { get; set; }
+
+        public bool HasError { get; set; }
+        public List<string> Errors { get; set; }
     }
 }
