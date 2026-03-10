@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
+using ArtemisBanking.Core.Application.Dtos.User;
 using ArtemisBanking.Core.Application.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,14 +9,19 @@ namespace ArtemisBanking.Controllers
     public class LoginController : Controller
     {
         private readonly IApplicationUserService _userService;
+        private readonly IAccountServiceForWebApp _accountService;
 
-        public LoginController(IApplicationUserService userService)
+        public LoginController(
+            IApplicationUserService userService,
+            IAccountServiceForWebApp accountService)
         {
             _userService = userService;
+            _accountService = accountService;
         }
 
+
         [HttpGet]
-        public async Task<IActionResult> Index()
+        public IActionResult Index()
         {
             if (User.Identity.IsAuthenticated)
                 return RedirectToRoleHome();
@@ -29,25 +35,30 @@ namespace ArtemisBanking.Controllers
             if (!ModelState.IsValid)
                 return View(vm);
 
-            try
+            var response = await _accountService.AuthenticateAsync(
+                new LoginRequestDto
+                {
+                    UserName = vm.UserName,
+                    Password = vm.Password
+                });
+
+            if (response.HasError)
             {
-                var user = await _userService.LoginAsync(vm);
-                return RedirectToRoleHome();
-            }
-            catch (Exception ex)
-            {
-                ModelState.AddModelError(string.Empty, ex.Message);
+                response.Errors.ForEach(e => ModelState.AddModelError(string.Empty, e));
                 return View(vm);
             }
+
+            return RedirectToRoleHome();
         }
 
 
         [HttpGet]
         public async Task<IActionResult> Logout()
         {
-            await _userService.LogoutAsync();
+            await _accountService.SignOutAsync();
             return RedirectToAction("Index", "Login");
         }
+
 
         [HttpGet]
         public IActionResult ForgotPassword()
@@ -79,12 +90,16 @@ namespace ArtemisBanking.Controllers
 
 
         [HttpGet]
-        public IActionResult ResetPassword(string token)
+        public IActionResult ResetPassword(string userId, string token)
         {
-            if (string.IsNullOrEmpty(token))
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
                 return RedirectToAction("Index");
 
-            return View(new ResetPasswordViewModel { Token = token });
+            return View(new ResetPasswordViewModel
+            {
+                UserId = userId,
+                Token = token
+            });
         }
 
         [HttpPost]
@@ -106,14 +121,14 @@ namespace ArtemisBanking.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> ActivateAccount(string token)
+        public async Task<IActionResult> ActivateAccount(string userId, string token)
         {
-            if (string.IsNullOrEmpty(token))
+            if (string.IsNullOrEmpty(userId) || string.IsNullOrEmpty(token))
                 return RedirectToAction("Index");
 
             try
             {
-                await _userService.ActivateAccountAsync(token);
+                await _userService.ActivateAccountAsync(userId, token);
                 ViewBag.Message = "Tu cuenta ha sido activada exitosamente. Ya puedes iniciar sesión.";
             }
             catch (Exception ex)
@@ -123,6 +138,7 @@ namespace ArtemisBanking.Controllers
 
             return View();
         }
+
 
         private IActionResult RedirectToRoleHome()
         {
