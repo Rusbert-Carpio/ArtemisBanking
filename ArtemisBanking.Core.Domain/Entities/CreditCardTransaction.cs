@@ -17,6 +17,7 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // FK
         public int CreditIdentification { get; set; }
+        public int? CommerceId { get; set; }
 
         // Properties
         public required decimal Amount { get; set; }

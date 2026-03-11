@@ -1,0 +1,190 @@
+﻿@using ArtemisBanking.Core.Aplication.Dtos.User
+@{
+    ViewData["Title"] = "Usuarios";
+    var tellers = ViewBag.Tellers as List<ApplicationUserDto> ?? new();
+    var customers = ViewBag.Customers as List<ApplicationUserDto> ?? new();
+    var admins = ViewBag.Admins as List<ApplicationUserDto> ?? new();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Gestión de Usuarios</h5>
+        <small class="text-muted">Administra cajeros, clientes y administradores del sistema</small>
+    </div>
+    <a asp-area="Admin" asp-controller="AccountUser" asp-action="Create"
+       class="btn btn-sm d-flex align-items-center gap-2"
+       style="background:#0f2847; color:#fff; border-radius:8px; padding:8px 16px;">
+        <i class="bi bi-person-plus"></i> Nuevo Usuario
+    </a>
+</div>
+
+<ul class="nav mb-3" id="userTabs" style="border-bottom: 2px solid #e2e8f0; gap:4px;">
+    <li class="nav-item">
+        <button class="tab-btn active" data-tab="tellers">
+            <i class="bi bi-person-badge me-1"></i>
+            Cajeros
+            <span class="badge ms-1" style="background:#0f2847; color:#fff;">@tellers.Count</span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="tab-btn" data-tab="customers">
+            <i class="bi bi-people me-1"></i>
+            Clientes
+            <span class="badge ms-1" style="background:#0f2847; color:#fff;">@customers.Count</span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="tab-btn" data-tab="admins">
+            <i class="bi bi-shield-check me-1"></i>
+            Administradores
+            <span class="badge ms-1" style="background:#0f2847; color:#fff;">@admins.Count</span>
+        </button>
+    </li>
+</ul>
+
+<div id="tab-tellers" class="tab-content">
+    @await Html.PartialAsync("~/Views/Areas/Admin/AccountUser/_UserTable.cshtml", tellers, new ViewDataDictionary(ViewData) {
+    { "Role", "Teller" }, { "RoleLabel", "Cajero" },
+        { "BadgeBg", "#e8f0fe" }, { "BadgeColor", "#1a3d6e" }
+        })
+</div>
+
+<div id="tab-customers" class="tab-content" style="display:none;">
+    @await Html.PartialAsync("~/Views/Areas/Admin/AccountUser/_UserTable.cshtml", customers, new ViewDataDictionary(ViewData) {
+        { "Role", "Customer" }, { "RoleLabel", "Cliente" },
+        { "BadgeBg", "#fef9ec" }, { "BadgeColor", "#854d0e" }
+        })
+</div>
+
+<div id="tab-admins" class="tab-content" style="display:none;">
+    @await Html.PartialAsync("~/Views/Areas/Admin/AccountUser/_UserTable.cshtml", admins, new ViewDataDictionary(ViewData) {
+        { "Role", "Admin" }, { "RoleLabel", "Administrador" },
+        { "BadgeBg", "#f0fdf4" }, { "BadgeColor", "#166534" }
+        })
+</div>
+
+
+<div class="modal fade" id="userDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:14px; border:none;">
+            <div class="modal-header" style="background:#0f2847; border-radius:14px 14px 0 0; padding:16px 24px;">
+                <h6 class="modal-title fw-bold mb-0" style="color:#fff;">
+                    <i class="bi bi-person-circle me-2" style="color:#c9a84c"></i>
+                    Detalles del Usuario
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="d-flex align-items-center gap-3 mb-4 pb-3"
+                     style="border-bottom:1px solid #f1f5f9">
+                    <div style="width:52px; height:52px; border-radius:50%; background:#0f2847;
+                                color:#fff; display:flex; align-items:center;
+                                justify-content:center; font-size:1.3rem; font-weight:700;">
+                        <span id="modal-avatar"></span>
+                    </div>
+                    <div>
+                        <p class="fw-bold mb-0" style="color:#0f2847; font-size:1rem" id="modal-fullname"></p>
+                        <span id="modal-role-badge" class="badge mt-1"></span>
+                    </div>
+                </div>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <p class="text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">Usuario</p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847" id="modal-username"></p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">Cédula</p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847" id="modal-id"></p>
+                    </div>
+                    <div class="col-12">
+                        <p class="text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">Correo</p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847" id="modal-email"></p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">Estado</p>
+                        <span id="modal-status"></span>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1" style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">Creado el</p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847" id="modal-date"></p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="border-top:1px solid #f1f5f9; padding:12px 24px;">
+                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cerrar</button>
+                <a id="modal-edit-btn" href="#" class="btn btn-sm" style="background:#0f2847; color:#fff;">
+                    <i class="bi bi-pencil me-1"></i> Editar
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #64748b;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .tab-btn:hover {
+                color: #0f2847;
+            }
+
+            .tab-btn.active {
+                color: #0f2847;
+                border-bottom-color: #c9a84c;
+                font-weight: 600;
+            }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+                btn.classList.add('active');
+                document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
+            });
+        });
+
+        // Modal
+        function openModal(id, firstName, lastName, userName, identification, email, role, isActive, createdDate) {
+            document.getElementById('modal-avatar').textContent = firstName.charAt(0).toUpperCase();
+            document.getElementById('modal-fullname').textContent = firstName + ' ' + lastName;
+
+            const roleBadge = document.getElementById('modal-role-badge');
+            const roleMap = {
+                'Teller':  { label: 'Cajero',          bg: '#e8f0fe', color: '#1a3d6e' },
+                'Customer':{ label: 'Cliente',          bg: '#fef9ec', color: '#854d0e' },
+                'Admin':   { label: 'Administrador',    bg: '#f0fdf4', color: '#166534' }
+            };
+            const r = roleMap[role] ?? { label: role, bg: '#f1f5f9', color: '#0f2847' };
+            roleBadge.style.cssText = `background:${r.bg}; color:${r.color};`;
+            roleBadge.textContent = r.label;
+
+            document.getElementById('modal-username').textContent = userName;
+            document.getElementById('modal-id').textContent = identification;
+            document.getElementById('modal-email').textContent = email;
+            document.getElementById('modal-date').textContent = createdDate;
+
+            const active = isActive === 'True';
+            document.getElementById('modal-status').innerHTML = active
+                ? '<span class="badge" style="background:#dcfce7; color:#166534;"><i class="bi bi-check-circle me-1"></i>Activo</span>'
+                : '<span class="badge" style="background:#fee2e2; color:#991b1b;"><i class="bi bi-x-circle me-1"></i>Inactivo</span>';
+
+            document.getElementById('modal-edit-btn').href = '/Admin/AccountUser/Edit/' + id;
+            new bootstrap.Modal(document.getElementById('userDetailModal')).show();
+        }
+    </script>
+}

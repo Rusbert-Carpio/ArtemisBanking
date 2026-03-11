@@ -86,6 +86,9 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
         }
         public async Task CreateUserAsync(ApplicationUserViewModel vm)
         {
+            if (string.IsNullOrWhiteSpace(vm.UserType))
+                throw new Exception("Debe seleccionar un tipo de usuario.");
+
             if (await UserNameExistsAsync(vm.UserName))
                 throw new Exception("Ya existe un usuario con ese nombre de usuario.");
 

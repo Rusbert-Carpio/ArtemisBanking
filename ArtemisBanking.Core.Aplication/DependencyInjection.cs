@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.Mappings;
+using ArtemisBanking.Core.Aplication.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,6 +14,7 @@ namespace ArtemisBanking.Core.Aplication
             services.AddAutoMapper(cfg => { }, typeof(GeneralProfile).Assembly);
 
             #region Services IOC
+            services.AddScoped<ISavingsAccountService, SavingsAccountService>();
             #endregion
 
         }

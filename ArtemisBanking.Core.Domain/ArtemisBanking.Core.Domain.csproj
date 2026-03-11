@@ -9,8 +9,4 @@
 	<ItemGroup>
 		<PackageReference Include="Microsoft.Extensions.Identity.Stores" Version="9.0.13" />
 	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Entities\" />
-	</ItemGroup>
 </Project>

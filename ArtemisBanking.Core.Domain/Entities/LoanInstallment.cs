@@ -26,6 +26,7 @@ namespace ArtemisBanking.Core.Domain.Entities
         public required decimal InterestPaid { get; set; }          // Part of Payment that doesnt reduce debt, is just for the company
         public required decimal BalanceAfter { get; set; }          // Remaining Balance without counting InterestPaid
         public required bool IsLate { get; set; }
+        public required bool IsPaid { get; set; }
 
         // Inherited
         public bool IsDeleted { get; set; }

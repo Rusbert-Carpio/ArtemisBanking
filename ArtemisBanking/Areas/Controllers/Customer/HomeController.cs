@@ -3,10 +3,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ArtemisBanking.Areas.Controllers.Customer
 {
+    [Area("Customer")]
+    [Authorize(Roles = "Customer")]
     public class HomeController : Controller
     {
-        [Authorize(Roles = "Customer")]
-        [Area("Customer")]
+        
+        
         public IActionResult Index()
         {
             ViewData["Title"] = "Mis Productos";
