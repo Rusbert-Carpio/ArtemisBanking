@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ArtemisBanking.Core.Domain.Entities
 {
@@ -14,7 +15,7 @@ namespace ArtemisBanking.Core.Domain.Entities
     public class AccountTransaction : IDefaultEntity
     {
         // PK
-        public required int Id { get; set; }
+        public int Id { get; set; }
 
         // FK
         public required int DestinationAccountId { get; set; }              // Must Be required (Beneficiary)
@@ -35,9 +36,13 @@ namespace ArtemisBanking.Core.Domain.Entities
         public DateTime CreatedDate { get; set; }
 
         // Navigation Properties
-
+        [ForeignKey("DestinationAccountId")]
         public SavingAccount? DestinationAccount { get; set; }
+
+        [ForeignKey("OriginAccountId")]
         public SavingAccount? OriginAccount { get; set; }
+
+        [ForeignKey("BankLoanId")]
         public Loan? Loan { get; set; }
     }
 }

@@ -3,6 +3,7 @@
     public enum SavingsAccountStatus
     {
         Active = 1,
-        Cancelled = 2
+        Inactive = 2,
+        Cancelled = 3
     }
 }

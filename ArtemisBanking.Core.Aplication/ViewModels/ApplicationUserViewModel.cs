@@ -31,6 +31,8 @@ namespace ArtemisBanking.Core.Aplication.ViewModels
         [Compare("Password", ErrorMessage = "Las contraseñas no coinciden.")]
         [DataType(DataType.Password)]
         public string? ConfirmPassword { get; set; }
+
+        [Required(ErrorMessage = "Debe seleccionar un tipo de usuario.")]
         public string? UserType { get; set; }
 
         public decimal InitialAmount { get; set; }

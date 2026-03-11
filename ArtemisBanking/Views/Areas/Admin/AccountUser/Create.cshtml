@@ -1,0 +1,248 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.ApplicationUserViewModel
+@{
+    ViewData["Title"] = "Nuevo Usuario";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="AccountUser" asp-action="Index"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Nuevo Usuario</h5>
+        <small class="text-muted">Completa los datos para crear un nuevo usuario</small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-person-plus" style="color:#c9a84c"></i>
+                Información del Usuario
+            </div>
+            <div class="card-body p-4">
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        @foreach (var error in ViewData.ModelState.Values
+                                            .SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-area="Admin" asp-controller="AccountUser" asp-action="Create"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold" style="color:#0f2847; font-size:0.82rem;
+                               text-transform:uppercase; letter-spacing:.5px;">
+                            Tipo de Usuario
+                        </label>
+                        <div class="d-flex gap-3">
+                            <div class="role-card" data-role="Teller" onclick="selectRole('Teller')">
+                                <i class="bi bi-person-badge fs-4 mb-1" style="color:#c9a84c"></i>
+                                <span class="fw-semibold d-block" style="font-size:0.85rem">Cajero</span>
+                            </div>
+                            <div class="role-card" data-role="Customer" onclick="selectRole('Customer')">
+                                <i class="bi bi-people fs-4 mb-1" style="color:#c9a84c"></i>
+                                <span class="fw-semibold d-block" style="font-size:0.85rem">Cliente</span>
+                            </div>
+                            <div class="role-card" data-role="Admin" onclick="selectRole('Admin')">
+                                <i class="bi bi-shield-check fs-4 mb-1" style="color:#c9a84c"></i>
+                                <span class="fw-semibold d-block" style="font-size:0.85rem">Administrador</span>
+                            </div>
+                        </div>
+                        <input type="hidden" asp-for="UserType" id="UserType" />
+                        <span asp-validation-for="UserType" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="FirstName" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                                          text-transform:uppercase; letter-spacing:.5px;">
+                                Nombre
+                            </label>
+                            <input asp-for="FirstName" class="form-control"
+                                   placeholder="Ej: Juan" style="border-radius:8px;" />
+                            <span asp-validation-for="FirstName" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="LastName" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                                          text-transform:uppercase; letter-spacing:.5px;">
+                                Apellido
+                            </label>
+                            <input asp-for="LastName" class="form-control"
+                                   placeholder="Ej: Pérez" style="border-radius:8px;" />
+                            <span asp-validation-for="LastName" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Identification" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Cédula
+                        </label>
+                        <input asp-for="Identification" class="form-control"
+                               placeholder="Ej: 00100000001" style="border-radius:8px;" />
+                        <span asp-validation-for="Identification" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Correo Electrónico
+                        </label>
+                        <input asp-for="Email" class="form-control" type="email"
+                               placeholder="Ej: juan@correo.com" style="border-radius:8px;" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UserName" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Nombre de Usuario
+                        </label>
+                        <input asp-for="UserName" class="form-control"
+                               placeholder="Ej: juanperez01" style="border-radius:8px;" />
+                        <span asp-validation-for="UserName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label asp-for="Password" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                                          text-transform:uppercase; letter-spacing:.5px;">
+                                Contraseña
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="Password" class="form-control" type="password"
+                                       id="Password" style="border-radius:8px 0 0 8px;" />
+                                <button type="button" class="btn btn-light border"
+                                        style="border-radius:0 8px 8px 0;"
+                                        onclick="togglePassword('Password', this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="Password" class="text-danger small"></span>
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                                          text-transform:uppercase; letter-spacing:.5px;">
+                                Confirmar Contraseña
+                            </label>
+                            <div class="input-group">
+                                <input asp-for="ConfirmPassword" class="form-control" type="password"
+                                       id="ConfirmPassword" style="border-radius:8px 0 0 8px;" />
+                                <button type="button" class="btn btn-light border"
+                                        style="border-radius:0 8px 8px 0;"
+                                        onclick="togglePassword('ConfirmPassword', this)">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4" id="initialAmountSection" style="display:none;">
+                        <div class="p-3" style="background:#f8fafc; border-radius:10px;
+                                                border:1px dashed #c9a84c;">
+                            <label asp-for="InitialAmount" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                                          text-transform:uppercase; letter-spacing:.5px;">
+                                <i class="bi bi-piggy-bank me-1" style="color:#c9a84c"></i>
+                                Monto Inicial de Cuenta de Ahorro
+                            </label>
+                            <input asp-for="InitialAmount" class="form-control" type="number"
+                                   min="0" step="0.01" placeholder="Ej: 5000.00"
+                                   style="border-radius:8px;" />
+                            <small class="text-muted">
+                                Se creará automáticamente una cuenta de ahorro principal con este monto.
+                            </small>
+                            <span asp-validation-for="InitialAmount" class="text-danger small d-block"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2"
+                         style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Admin" asp-controller="AccountUser" asp-action="Index"
+                           class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-person-check me-1"></i> Crear Usuario
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .role-card {
+            flex: 1;
+            text-align: center;
+            padding: 14px 10px;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #64748b;
+        }
+
+            .role-card:hover {
+                border-color: #c9a84c;
+                background: #fef9ec;
+                color: #0f2847;
+            }
+
+            .role-card.selected {
+                border-color: #c9a84c;
+                background: #fef9ec;
+                color: #0f2847;
+            }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function selectRole(role) {
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            document.querySelector(`[data-role="${role}"]`).classList.add('selected');
+            document.getElementById('UserType').value = role;
+
+            // Mostrar monto inicial solo si es Customer
+            const section = document.getElementById('initialAmountSection');
+            section.style.display = role === 'Customer' ? 'block' : 'none';
+        }
+
+        function togglePassword(fieldId, btn) {
+            const input = document.getElementById(fieldId);
+            const icon = btn.querySelector('i');
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.replace('bi-eye', 'bi-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.replace('bi-eye-slash', 'bi-eye');
+            }
+        }
+    </script>
+}

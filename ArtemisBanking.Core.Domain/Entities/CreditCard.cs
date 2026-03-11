@@ -15,7 +15,7 @@ namespace ArtemisBanking.Core.Domain.Entities
     public class CreditCard : IDefaultEntity
     {
         //PK
-        public required int Id { get; set; }
+        public int Id { get; set; }
 
         // FK
         public required string CustomerId { get; set; }             // FK to AppUser (Role: Customer)

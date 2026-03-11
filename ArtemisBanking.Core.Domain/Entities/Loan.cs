@@ -19,7 +19,7 @@ namespace ArtemisBanking.Core.Domain.Entities
     public class Loan : IDefaultEntity
     {
         // PK
-        public required int Id { get; set; }
+        public int Id { get; set; }
 
         // FK
         public required string CustomerId { get; set; }         // FK to AppUser (Role: Customer)
@@ -42,6 +42,6 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // Navigation Properties
         public ICollection<LoanInstallment>? Installments { get; set; }
-        public ICollection<Transaction>? Transactions { get; set; }
+        public ICollection<AccountTransaction>? Transactions { get; set; }
     }
 }

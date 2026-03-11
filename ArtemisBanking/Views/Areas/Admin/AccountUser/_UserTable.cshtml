@@ -1,0 +1,94 @@
+﻿@model List<ArtemisBanking.Core.Aplication.Dtos.User.ApplicationUserDto>
+@{
+    var roleLabel = ViewData["RoleLabel"]?.ToString();
+    var badgeBg = ViewData["BadgeBg"]?.ToString();
+    var badgeColor = ViewData["BadgeColor"]?.ToString();
+}
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                              text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">Nombre</th>
+                        <th>Usuario</th>
+                        <th>Cédula</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No hay @roleLabel?.ToLower()s registrados
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var user in Model)
+                    {
+                        <tr>
+                            <td class="ps-4 fw-semibold" style="color:#0f2847">
+                                @user.FirstName @user.LastName
+                            </td>
+                            <td class="text-muted">@user.UserName</td>
+                            <td class="text-muted">@user.Identification</td>
+                            <td class="text-muted">@user.Email</td>
+                            <td>
+                                <span class="badge fw-500"
+                                      style="background:@badgeBg; color:@badgeColor;">
+                                    @roleLabel
+                                </span>
+                            </td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="badge" style="background:#dcfce7; color:#166534;">
+                                        <i class="bi bi-check-circle me-1"></i>Activo
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge" style="background:#fee2e2; color:#991b1b;">
+                                        <i class="bi bi-x-circle me-1"></i>Inactivo
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-light me-1"
+                                        onclick="openModal('@user.Id','@user.FirstName','@user.LastName',
+                                                         '@user.UserName','@user.Identification','@user.Email',
+                                                         '@user.UserType','@user.IsActive',
+                                                         '@user.CreatedDate.ToString("dd/MM/yyyy")')"
+                                        title="Ver detalles">
+                                    <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                </button>
+                                <a asp-area="Admin" asp-controller="AccountUser"
+                                   asp-action="Edit" asp-route-id="@user.Id"
+                                   class="btn btn-sm btn-light me-1" title="Editar">
+                                    <i class="bi bi-pencil" style="color:#0f2847"></i>
+                                </a>
+                                <form asp-area="Admin" asp-controller="AccountUser"
+                                      asp-action="ChangeStatus" asp-route-id="@user.Id"
+                                      method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-light"
+                                            title="@(user.IsActive ? "Desactivar" : "Activar")">
+                                        <i class="bi @(user.IsActive ? "bi-toggle-on" : "bi-toggle-off")"
+                                           style="color:@(user.IsActive ? "#166634" : "#991b1b")"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

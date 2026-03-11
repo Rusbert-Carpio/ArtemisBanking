@@ -2,11 +2,13 @@
 using Microsoft.AspNetCore.Mvc;
 
 namespace ArtemisBanking.Areas.Controllers.Teller
-{
+{ 
+    [Area("Teller")]
+    [Authorize(Roles = "Teller")]
+        
     public class HomeController : Controller
     {
-        [Authorize(Roles = "Teller")]
-        [Area("Teller")]
+       
         public IActionResult Index()
         {
             ViewData["Title"] = "Dashboard Cajero";

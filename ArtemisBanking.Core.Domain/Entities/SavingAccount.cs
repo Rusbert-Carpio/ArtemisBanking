@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ArtemisBanking.Core.Domain.Entities
 {
@@ -14,12 +15,12 @@ namespace ArtemisBanking.Core.Domain.Entities
     public class SavingAccount : IDefaultEntity
     {
         // PK
-        public required int Id { get; set; }
+        public int Id { get; set; }
 
         // FK
         public required int AccountId { get; set; }
-        public required int CustomerId { get; set; }                    // FK to AppUser (Role: Customer)
-        public required int AdminId { get; set; }                       // FK to AppUser (Role: Admin)
+        public required string CustomerId { get; set; }                    // FK to AppUser (Role: Customer)
+        public required string AdminId { get; set; }                       // FK to AppUser (Role: Admin)
 
         // Properties
         public required decimal Balance { get; set; }
@@ -34,7 +35,11 @@ namespace ArtemisBanking.Core.Domain.Entities
         public DateTime CreatedDate { get; set; }
 
         // Navigation Properties
-        public ICollection<AccountTransaction>? Transactions { get; set; }
+        [InverseProperty("DestinationAccount")]
+        public ICollection<AccountTransaction>? IncomingTransactions { get; set; }
+
+        [InverseProperty("OriginAccount")]
+        public ICollection<AccountTransaction>? OutgoingTransactions { get; set; }
         public ICollection<Beneficiary>? Beneficiaries { get; set; }
     }
 }
