@@ -1,7 +1,7 @@
 using ArtemisBanking.Core.Aplication;
 using ArtemisBanking.Infrastructure.Identity;
 using ArtemisBanking.Infrastructure.Shared;
-using ArtemisBanking.Infrastuture.Persistence;
+using ArtemisBanking.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 

@@ -1,9 +1,9 @@
 ﻿using ArtemisBanking.Core.Domain.SharedInterfaces;
-using ArtemisBanking.Infrastuture.Persistence.Contexts;
+using ArtemisBanking.Infrastructure.Persistence.Contexts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
-namespace ArtemisBanking.Infrastuture.Persistence.Repositories
+namespace ArtemisBanking.Infrastructure.Persistence.Repositories
 {
 
     public class GenericRepository<T> : IReadRepository<T>, IRepository<T> where T : class, IDefaultEntity

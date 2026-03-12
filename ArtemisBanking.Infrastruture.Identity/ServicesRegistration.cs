@@ -3,7 +3,7 @@ using ArtemisBanking.Infraestructure.Identity.Services;
 using ArtemisBanking.Infrastructure.Identity.Entities;
 using ArtemisBanking.Infrastructure.Identity.Seeds;
 using ArtemisBanking.Infrastructure.Identity.Services;
-using ArtemisBanking.Infrastuture.Identity.Contexts;
+using ArtemisBanking.Infrastructure.Identity.Contexts;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;

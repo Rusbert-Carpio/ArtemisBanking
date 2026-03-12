@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore; 
 using System.Reflection;
 
-namespace ArtemisBanking.Infrastuture.Identity.Contexts
+namespace ArtemisBanking.Infrastructure.Identity.Contexts
 {
     public class IdentityDbContext : IdentityDbContext<ApplicationUser>
     {

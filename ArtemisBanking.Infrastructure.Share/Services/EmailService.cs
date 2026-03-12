@@ -5,7 +5,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
-namespace ArtemisBanking.Infrastructure.Share.Services
+namespace ArtemisBanking.Infrastructure.Shared.Services
 {
     public class EmailService : IEmailService
     {

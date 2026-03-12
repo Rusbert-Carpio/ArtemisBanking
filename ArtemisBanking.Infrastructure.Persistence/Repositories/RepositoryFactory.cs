@@ -1,6 +1,6 @@
 ﻿using ArtemisBanking.Core.Domain.SharedInterfaces;
 
-namespace ArtemisBanking.Infrastuture.Persistence.Repositories
+namespace ArtemisBanking.Infrastructure.Persistence.Repositories
 {
     public class RepositoryFactory : IRepositoryFactory
     {
