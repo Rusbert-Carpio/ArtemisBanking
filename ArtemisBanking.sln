@@ -1,7 +1,7 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
-VisualStudioVersion = 17.14.36908.2 d17.14
+VisualStudioVersion = 17.14.36908.2
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking", "ArtemisBanking\ArtemisBanking.csproj", "{701C2CC3-B135-4C07-875F-05F2101E5363}"
 EndProject
@@ -11,7 +11,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Core.Domain"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Identity", "ArtemisBanking.Infrastruture.Identity\ArtemisBanking.Infrastructure.Identity.csproj", "{64FF96DC-BABA-4C8F-88B2-73145FED5B73}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Share", "ArtemisBanking.Infrastructure.Share\ArtemisBanking.Infrastructure.Share.csproj", "{69369CE4-B6FF-4512-8F90-BE484E9D26F8}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Shared", "ArtemisBanking.Infrastructure.Share\ArtemisBanking.Infrastructure.Shared.csproj", "{69369CE4-B6FF-4512-8F90-BE484E9D26F8}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ArtemisBanking.Infrastructure.Persistence", "ArtemisBanking.Infrastructure.Persistence\ArtemisBanking.Infrastructure.Persistence.csproj", "{B1B57C9F-35DA-4397-A36C-134BA18DA041}"
 EndProject

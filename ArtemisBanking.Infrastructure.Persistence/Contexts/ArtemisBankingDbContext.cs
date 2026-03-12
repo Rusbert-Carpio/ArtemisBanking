@@ -9,7 +9,7 @@ using System.Reflection;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace ArtemisBanking.Infrastuture.Persistence.Contexts
+namespace ArtemisBanking.Infrastructure.Persistence.Contexts
 {
     public class ArtemisBankingDbContext : DbContext
     {

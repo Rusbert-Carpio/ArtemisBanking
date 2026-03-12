@@ -20,7 +20,7 @@
     <ProjectReference Include="..\ArtemisBanking.Core.Aplication\ArtemisBanking.Core.Aplication.csproj" />
     <ProjectReference Include="..\ArtemisBanking.Core.Domain\ArtemisBanking.Core.Domain.csproj" />
     <ProjectReference Include="..\ArtemisBanking.Infrastructure.Persistence\ArtemisBanking.Infrastructure.Persistence.csproj" />
-    <ProjectReference Include="..\ArtemisBanking.Infrastructure.Share\ArtemisBanking.Infrastructure.Share.csproj" />
+    <ProjectReference Include="..\ArtemisBanking.Infrastructure.Share\ArtemisBanking.Infrastructure.Shared.csproj" />
     <ProjectReference Include="..\ArtemisBanking.Infrastruture.Identity\ArtemisBanking.Infrastructure.Identity.csproj" />
   </ItemGroup>
 

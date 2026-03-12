@@ -1,12 +1,12 @@
 ﻿using ArtemisBanking.Core.Domain.SharedInterfaces;
-using ArtemisBanking.Infrastuture.Persistence.Contexts;
-using ArtemisBanking.Infrastuture.Persistence.Repositories;
+using ArtemisBanking.Infrastructure.Persistence.Contexts;
+using ArtemisBanking.Infrastructure.Persistence.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace ArtemisBanking.Infrastuture.Persistence
+namespace ArtemisBanking.Infrastructure.Persistence
 {
     public static class ServicesRegistration
     {
