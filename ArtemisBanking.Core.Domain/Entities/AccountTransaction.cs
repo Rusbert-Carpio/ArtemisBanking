@@ -18,16 +18,18 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int Id { get; set; }
 
         // FK
-        public required int DestinationAccountId { get; set; }              // Must Be required (Beneficiary)
-        public required int OriginAccountId { get; set; }                   // Must Be required
-        public int? BankLoanId { get; set; }                                // Optional Because all transactions are not for Loans
-        public string? TellerId { get; set; }                               // FK to AppUser | Optional Because all transactions are not performed by a Teller
+        public int? DestinationAccountId { get; set; }             
+        public int OriginId { get; set; }                 
+        public int? BankLoanId { get; set; }    
+        public int? CreditCardId { get; set; }                      
 
         // Properties
         public required decimal Amount { get; set; }
-        public MovementType? TransactionType { get; set; }
-        public required TransactionStatus Status { get; set; }
+        public MovementType? MovementType { get; set; }
+        public required TransactionStatus Status { get; set; } 
         public required OperationType OperationType { get; set; }
+        public string? Origin { get; set; }
+        public string? Beneficiary {  get; set; }
         public string? Description { get; set; }
 
         // Inherited
@@ -44,5 +46,6 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         [ForeignKey("BankLoanId")]
         public Loan? Loan { get; set; }
+        public CreditCard? CreditCard { get; set; }
     }
 }

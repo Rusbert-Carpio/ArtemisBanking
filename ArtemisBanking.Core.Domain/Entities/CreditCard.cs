@@ -36,6 +36,7 @@ namespace ArtemisBanking.Core.Domain.Entities
 
         // Navigation Properties
         public ICollection<CreditCardTransaction>? CardTransactions { get; set; }
+        public ICollection<AccountTransaction>? Transactions { get; set; }
 
     }
 }
