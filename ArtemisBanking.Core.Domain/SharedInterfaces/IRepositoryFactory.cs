@@ -8,6 +8,8 @@ namespace ArtemisBanking.Core.Domain.SharedInterfaces
 {
     public interface IRepositoryFactory
     {
-        IRepository<TEntity> GetRepository<TEntity>() where TEntity : class, IDefaultEntity;
+        IRepository<TEntity> GetRepository<TEntity>()
+            where TEntity : class, IDefaultEntity;
+
     }
 }
