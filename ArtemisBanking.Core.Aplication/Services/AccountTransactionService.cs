@@ -37,16 +37,6 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 #region Model Validations
 
-                // Teller Validation
-                var tellerExists = await _userService.IsTeller(dto.TellerId);
-
-                if (!tellerExists.Success)
-                {
-                    response.Success = tellerExists.Success;
-                    response.Messages = tellerExists.Messages;
-                    return response;
-                }
-
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
                     .Query()
                     .FirstOrDefaultAsync(ac => ac.AccountId == int.Parse(dto.AccountNumber));
@@ -170,19 +160,6 @@ namespace ArtemisBanking.Core.Aplication.Services
             OperationResult<ConfirmTransactionDto> response = new();
             try
             {
-
-                #region Teller Validation
-
-                var tellerExists = await _userService.IsTeller(dto.TellerId);
-
-                if (!tellerExists.Success)
-                {
-                    response.Success = tellerExists.Success;
-                    response.Messages = tellerExists.Messages;
-                    return response;
-                }
-
-                #endregion
 
                 #region Model Validations
 
@@ -311,16 +288,6 @@ namespace ArtemisBanking.Core.Aplication.Services
             try
             {
                 #region Account Validation
-
-                // Teller Validation
-                var tellerExists = await _userService.IsTeller(dto.TellerId);
-
-                if (!tellerExists.Success)
-                {
-                    response.Success = tellerExists.Success;
-                    response.Messages = tellerExists.Messages;
-                    return response;
-                }
 
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
                     .Query()
@@ -516,18 +483,6 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             try
             {
-                #region Teller Validation
-
-                var tellerExists = await _userService.IsTeller(dto.TellerId);
-
-                if (!tellerExists.Success)
-                {
-                    response.Success = tellerExists.Success;
-                    response.Messages = tellerExists.Messages;
-                    return response;
-                }
-
-                #endregion
 
                 #region Account Validation
 
@@ -755,19 +710,6 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             try
             {
-
-                #region Teller Validation
-
-                var tellerExists = await _userService.IsTeller(dto.TellerId);
-
-                if (!tellerExists.Success)
-                {
-                    response.Success = tellerExists.Success;
-                    response.Messages = tellerExists.Messages;
-                    return response;
-                }
-
-                #endregion
 
                 #region Get Accounts
 
