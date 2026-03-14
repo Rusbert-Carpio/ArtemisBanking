@@ -1,4 +1,5 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.User;
+﻿using ArtemisBanking.Core.Aplication.Dtos;
+using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Application.ViewModels;
 using Microsoft.AspNetCore.Http;

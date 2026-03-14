@@ -1,7 +1,9 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.User;
+﻿using ArtemisBanking.Core.Aplication.Dtos;
+using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Application.ViewModels;
+using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
 using ArtemisBanking.Infrastructure.Identity.Entities;
 using AutoMapper;
@@ -259,7 +261,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             if (userId == null) return null;
             return await GetByIdAsync(userId);
         }
-
+              
         private async Task<List<ApplicationUserDto>> MapUsersWithRolesAsync(List<ApplicationUser> users)
         {
             var result = new List<ApplicationUserDto>();

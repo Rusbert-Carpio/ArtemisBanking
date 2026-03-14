@@ -6,6 +6,9 @@
         BeneficiaryTransaction,
         CreditCardPayment,
         LoanPayment,
-        Consumption
+        Consumption,
+        Deposit,
+        Withdrawal,
+        BetweenAccounts
     }
 }
