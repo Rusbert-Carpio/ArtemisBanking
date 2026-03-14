@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public string CardNumber { get; set; } = string.Empty;
+        public string? CardNumber { get; set; }
 
         public decimal CreditLimit { get; set; }
 

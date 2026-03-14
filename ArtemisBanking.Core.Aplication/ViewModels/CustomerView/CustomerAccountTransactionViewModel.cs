@@ -6,12 +6,12 @@
 
         public decimal Amount { get; set; }
 
-        public string TransactionType { get; set; } = string.Empty;
+        public string? TransactionType { get; set; }
 
-        public string Status { get; set; } = string.Empty;
+        public string? Status { get; set; }
 
-        public string OriginAccount { get; set; } = string.Empty;
+        public string? OriginAccount { get; set; }
 
-        public string DestinationAccount { get; set; } = string.Empty;
+        public string? DestinationAccount { get; set; } = string.Empty;
     }
 }

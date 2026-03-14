@@ -4,7 +4,7 @@
     {
         public int Id { get; set; }
 
-        public string LoanNumber { get; set; } = string.Empty;
+        public string? LoanNumber { get; set; }
 
         public decimal Capital { get; set; }
 
@@ -16,7 +16,7 @@
 
         public decimal TotalAmountToPay { get; set; }
 
-        public string Status { get; set; } = string.Empty;
+        public string? Status { get; set; }
 
         public int TotalInstallments { get; set; }
 
