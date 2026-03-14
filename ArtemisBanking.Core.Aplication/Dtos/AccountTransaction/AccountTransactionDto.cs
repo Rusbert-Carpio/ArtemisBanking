@@ -1,10 +1,7 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.Loan;
-using ArtemisBanking.Core.Aplication.Dtos.SavingsAccount;
-using ArtemisBanking.Core.Domain.Common.Enum;
+﻿using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
-using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction
+namespace ArtemisBanking.Core.Application.Dtos.Transaction
 {
     public class AccountTransactionDto : IDefaultEntity
     {
@@ -29,14 +26,14 @@ namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction
         public required string CreatedById { get; set; }
         public DateTime CreatedDate { get; set; }
 
-       // Navigation Properties
-       [ForeignKey("DestinationAccountId")]
-        public SavingsAccountDto? DestinationAccount { get; set; }
+        // Navigation Properties
+        //[ForeignKey("DestinationAccountId")]
+        //public SavingAccountDto? DestinationAccount { get; set; }
 
-        [ForeignKey("OriginAccountId")]
-        public SavingsAccountDto? OriginAccount { get; set; }
+        //[ForeignKey("OriginAccountId")]
+        //public SavingAccountDto? OriginAccount { get; set; }
 
-        [ForeignKey("BankLoanId")]
-        public LoanDto? Loan { get; set; }
+        //[ForeignKey("BankLoanId")]
+        //public LoanDto? Loan { get; set; }
     }
 }

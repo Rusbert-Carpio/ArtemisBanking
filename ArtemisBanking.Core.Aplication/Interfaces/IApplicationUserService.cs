@@ -18,6 +18,10 @@ namespace ArtemisBanking.Core.Aplication.Interfaces
         Task<List<ApplicationUserDto>> GetAllAsync();
         Task<List<ApplicationUserDto>> GetAllActiveAsync();
 
+        Task<OperationResult<bool>> IsTeller(string tellerId);
+        Task<OperationResult<bool>> IsCustomer(string customerId);
+        Task<OperationResult<bool>> IsAdmin(string AdminId);
+
         Task<bool> UserNameExistsAsync(string userName);
         Task<bool> EmailExistsAsync(string email);
 

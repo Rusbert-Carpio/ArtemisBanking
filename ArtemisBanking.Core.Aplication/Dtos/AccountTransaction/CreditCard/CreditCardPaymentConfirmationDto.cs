@@ -2,7 +2,7 @@
 {
     public class CreditCardPaymentConfirmationDto
     {
-        public string? CardHolderName { get; set; } 
+        public string CardHolderName { get; set; } = string.Empty;
         public decimal AmountToPay { get; set; }
         public decimal CurrentDebt { get; set; }
     }

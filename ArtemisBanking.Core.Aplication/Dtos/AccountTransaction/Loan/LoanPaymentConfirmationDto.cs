@@ -2,7 +2,7 @@
 {
     public class LoanPaymentConfirmationDto
     {
-        public string? LoanHolderName { get; set; } 
+        public string LoanHolderName { get; set; } = string.Empty;
         public decimal AmountToPay { get; set; }
     }
 }
