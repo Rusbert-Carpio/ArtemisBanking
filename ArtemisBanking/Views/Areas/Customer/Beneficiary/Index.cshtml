@@ -1,0 +1,93 @@
+﻿@model List<ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerBeneficiaryViewModel>
+
+@{
+    ViewData["Title"] = "Beneficiarios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Mis Beneficiarios</h5>
+        <small class="text-muted">Administra las cuentas que puedes usar en transferencias a terceros</small>
+    </div>
+
+    <a asp-area="Customer"
+       asp-controller="Beneficiary"
+       asp-action="Create"
+       class="btn"
+       style="background:#0f2847; color:#fff; border-radius:8px;">
+        <i class="bi bi-person-plus me-1"></i> Nuevo Beneficiario
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show"
+         role="alert"
+         style="border-radius:10px; border:none; background:#dcfce7; color:#166534;">
+        <i class="bi bi-check-circle me-2"></i>
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-people" style="color:#c9a84c"></i>
+        Lista de Beneficiarios
+    </div>
+
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">No. Cuenta</th>
+                        <th>Titular</th>
+                        <th>Fecha de registro</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="4" class="text-center text-muted py-5">
+                                <i class="bi bi-inbox fs-4 d-block mb-2"></i>
+                                No tienes beneficiarios registrados
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var beneficiary in Model)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color:#0f2847">
+                                    @beneficiary.AccountNumber
+                                </td>
+                                <td class="text-muted">@beneficiary.BeneficiaryFullName</td>
+                                <td class="text-muted">@beneficiary.CreatedAt.ToString("dd/MM/yyyy hh:mm tt")</td>
+                                <td class="text-end pe-4">
+                                    <form asp-area="Customer"
+                                          asp-controller="Beneficiary"
+                                          asp-action="Delete"
+                                          method="post"
+                                          class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@beneficiary.Id" />
+                                        <button type="submit"
+                                                class="btn btn-sm btn-light"
+                                                title="Eliminar"
+                                                onclick="return confirm('¿Seguro que deseas eliminar este beneficiario?');">
+                                            <i class="bi bi-trash" style="color:#dc3545"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

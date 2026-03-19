@@ -282,6 +282,155 @@ namespace ArtemisBanking.Core.Aplication.Services
 
         #region CreditCardPayment
 
+        public async Task<OperationResult<CashAdvanceConfirmationDto>> ValidateCashAdvanceAsync(CashAdvanceDto dto)
+        {
+            OperationResult<CashAdvanceConfirmationDto> response = new();
+
+            try
+            {
+                var card = await _repositoryFactory.GetRepository<CreditCard>()
+                    .Query()
+                    .FirstOrDefaultAsync(c => c.CardNumber == dto.CreditCardNumber);
+
+                var account = await _repositoryFactory.GetRepository<SavingAccount>()
+                    .Query()
+                    .FirstOrDefaultAsync(a => a.AccountId == int.Parse(dto.DestinationAccountNumber));
+
+                if (card == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La tarjeta de crédito no existe.");
+                    return response;
+                }
+
+                if (card.Status != CreditCardStatus.Active)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La tarjeta de crédito no está activa.");
+                    return response;
+                }
+
+                if (account == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta destino no existe.");
+                    return response;
+                }
+
+                if (!account.IsActive)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta destino no está activa.");
+                    return response;
+                }
+
+                if (dto.Amount <= 0)
+                {
+                    response.Success = false;
+                    response.Messages.Add("El monto debe ser mayor que cero.");
+                    return response;
+                }
+
+                var availableCredit = card.CreditLimit - card.CurrentDebit;
+
+                if (dto.Amount > availableCredit)
+                {
+                    response.Success = false;
+                    response.Messages.Add("El monto excede el crédito disponible de la tarjeta.");
+                    return response;
+                }
+
+                var customer = await _userService.GetByIdAsync(card.CustomerId);
+
+                response.Success = true;
+                response.Data = new CashAdvanceConfirmationDto
+                {
+                    CardHolderName = customer == null
+                        ? "Usuario no encontrado"
+                        : customer.FullName,
+                    DestinationAccountNumber = dto.DestinationAccountNumber,
+                    AvailableCredit = availableCredit,
+                    AmountToAdvance = dto.Amount
+                };
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                response.Success = false;
+                response.Messages.Add("Error inesperado al validar el avance de efectivo.");
+                return response;
+            }
+        }
+
+        public async Task<OperationResult<bool>> ProcessCashAdvanceAsync(CashAdvanceDto dto)
+        {
+            OperationResult<bool> response = new();
+
+            try
+            {
+                var validation = await ValidateCashAdvanceAsync(dto);
+
+                if (!validation.Success || validation.Data == null)
+                {
+                    response.Success = validation.Success;
+                    response.Messages = validation.Messages;
+                    return response;
+                }
+
+                var card = await _repositoryFactory.GetRepository<CreditCard>()
+                    .Query()
+                    .FirstOrDefaultAsync(c => c.CardNumber == dto.CreditCardNumber);
+
+                var account = await _repositoryFactory.GetRepository<SavingAccount>()
+                    .Query()
+                    .FirstOrDefaultAsync(a => a.AccountId == int.Parse(dto.DestinationAccountNumber));
+
+                if (card == null || account == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("No fue posible encontrar la tarjeta o la cuenta destino.");
+                    return response;
+                }
+
+                card.CurrentDebit += dto.Amount;
+                account.Balance += dto.Amount;
+
+                await _repositoryFactory.GetRepository<CreditCard>().UpdateAsync(card);
+                await _repositoryFactory.GetRepository<SavingAccount>().UpdateAsync(account);
+
+                AccountTransaction transaction = new()
+                {
+                    CreditCardId = card.Id,
+                    DestinationAccountId = account.Id,
+                    Amount = dto.Amount,
+                    MovementType = MovementType.Credit,
+                    OperationType = OperationType.CashAdvance,
+                    Origin = dto.CreditCardNumber,
+                    Beneficiary = dto.DestinationAccountNumber,
+                    CreatedDate = DateTime.Now,
+                    Status = TransactionStatus.Approved,
+                    CreatedById = dto.TellerId
+                };
+
+                await SaveTransactionAsync(transaction);
+
+                response.Success = true;
+                response.Data = true;
+                response.Messages.Add("Avance de efectivo realizado correctamente.");
+
+                return response;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, ex.Message);
+                response.Success = false;
+                response.Messages.Add($"Error al procesar el avance de efectivo: {ex.InnerException?.Message ?? ex.Message}");
+                return response;
+            }
+        }
+
         public async Task<OperationResult<CreditCardPaymentConfirmationDto>> ValidateCreditCardPayment(PayCreditCardDto dto)
         {
             OperationResult<CreditCardPaymentConfirmationDto> response = new();
@@ -599,7 +748,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 var installments = await _repositoryFactory.GetRepository<LoanInstallment>()
                     .Query()
                     .Where(x =>
-                        x.LoanId == loan!.Id && x.IsPaid)
+                        x.LoanId == loan!.Id && !x.IsPaid)
                     .OrderBy(x => x.DueDate)
                     .ToListAsync();
 
@@ -687,6 +836,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 #endregion
 
 
+                response.Success = true;
                 response.Data = true;
                 response.Messages.Add("El pago del préstamo se procesó correctamente.");
 
@@ -816,25 +966,32 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 #region Get Accounts
 
-                var originAccount = await _repositoryFactory.GetRepository<SavingAccount>()
+                var savingAccountRepo = _repositoryFactory.GetRepository<SavingAccount>();
+
+                var originAccount = await savingAccountRepo
                     .Query()
                     .FirstOrDefaultAsync(ac => ac.AccountId == int.Parse(dto.OriginAccountNumber));
 
-
-                var destinationAccount = await _repositoryFactory.GetRepository<SavingAccount>()
+                var destinationAccount = await savingAccountRepo
                     .Query()
                     .FirstOrDefaultAsync(ac => ac.AccountId == int.Parse(dto.DestinationAccountNumber));
 
+                if (originAccount == null || destinationAccount == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("No fue posible encontrar las cuentas involucradas.");
+                    return response;
+                }
 
                 #endregion
 
                 #region Apply Transfer
 
-                originAccount!.Balance -= dto.Amount;
-                destinationAccount!.Balance += dto.Amount;
+                originAccount.Balance -= dto.Amount;
+                destinationAccount.Balance += dto.Amount;
 
-                await _repositoryFactory.GetRepository<SavingAccount>().UpdateAsync(originAccount);
-                await _repositoryFactory.GetRepository<SavingAccount>().UpdateAsync(destinationAccount);
+                await savingAccountRepo.UpdateAsync(originAccount);
+                await savingAccountRepo.UpdateAsync(destinationAccount);
 
                 #endregion
 
@@ -847,6 +1004,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Amount = dto.Amount,
                     MovementType = MovementType.Debit,
                     OperationType = OperationType.BetweenAccounts,
+                    Origin = dto.OriginAccountNumber,
+                    Beneficiary = dto.DestinationAccountNumber,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
                     CreatedById = dto.TellerId
@@ -865,27 +1024,14 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Amount = dto.Amount,
                     MovementType = MovementType.Credit,
                     OperationType = OperationType.BetweenAccounts,
+                    Origin = dto.OriginAccountNumber,
+                    Beneficiary = dto.DestinationAccountNumber,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
                     CreatedById = dto.TellerId
                 };
 
                 await SaveTransactionAsync(creditTransaction);
-
-                #endregion
-
-                #region Send Emails
-
-                // Sender
-                var sender = await _userService.GetByIdAsync(originAccount.CustomerId);
-
-                // LOGICA DE ENVIAR EMAIL
-
-                // Receiver 
-                var receiver = await _userService.GetByIdAsync(destinationAccount.CustomerId);
-
-                // LOGICA DE ENVIAR EMAIL
-
                 #endregion
 
                 response.Success = true;
@@ -899,7 +1045,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                 _logger.LogError(ex, ex.Message);
 
                 response.Success = false;
-                response.Messages.Add("Error al procesar la transferencia.");
+                response.Data = false;
+                response.Messages.Add($"Error al procesar la transferencia: {ex.InnerException?.Message ?? ex.Message}");
 
                 return response;
             }
@@ -913,6 +1060,7 @@ namespace ArtemisBanking.Core.Aplication.Services
         private async Task SaveTransactionAsync(AccountTransaction transaction)
         {
             var _transactionRepository = _repositoryFactory.GetRepository<AccountTransaction>();
+
             try
             {
                 await _transactionRepository.AddAsync(transaction);
@@ -920,7 +1068,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             catch (Exception ex)
             {
                 _logger.LogError(ex, ex.Message);
-                throw;                                                  // IMPORTANTISIMO ELIMINAR LUEGO DE TERMINAR DE PROBAR !!!!!!!!!!!
+                throw new Exception($"Error guardando transacción: {ex.InnerException?.Message ?? ex.Message}");
             }
         }
 
