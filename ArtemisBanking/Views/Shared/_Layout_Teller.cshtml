@@ -6,8 +6,11 @@
     <title>@ViewData["Title"] - Artemis Banking | Teller</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+
     <style>
-        :root {
+        
+:root {
             --sidebar-width: 260px;
             --primary: #0f2847;
             --primary-light: #1a3d6e;
@@ -27,6 +30,7 @@
             margin: 0;
             overflow-x: hidden;
         }
+
         .sidebar {
             width: var(--sidebar-width);
             height: 100vh;
@@ -234,7 +238,7 @@
             .topbar-mobile-btn { display: flex !important; }
         }
     </style>
-    @await RenderSectionAsync("Styles", required: false)
+
 </head>
 <body>
 
@@ -242,38 +246,43 @@
 
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <p class="brand-name">🏦  Artemis Banking</p>
-            <p class="brand-role">Panel Administrador</p>
+            <p class="brand-name">🏦 Artemis Banking</p>
+            <p class="brand-role">Panel Cajero</p>
         </div>
 
         <nav class="sidebar-nav">
             <p class="nav-section-label">Principal</p>
 
             <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
-               asp-area="Admin" asp-controller="Home" asp-action="Index">
+               asp-area="Teller" asp-controller="Home" asp-action="Index">
                 <i class="bi bi-speedometer2"></i> Dashboard
             </a>
 
-            <p class="nav-section-label">Gestión</p>
+            <p class="nav-section-label">Transacciones</p>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Users" ? "active" : "")"
-               asp-area="Admin" asp-controller="AccountUser" asp-action="Index">
-                <i class="bi bi-people"></i> Usuarios
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DepositTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="DepositTransaction" asp-action="Index">
+                <i class="bi bi-arrow-down-circle"></i> Depósito
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Loans" ? "active" : "")"
-               asp-area="Admin" asp-controller="Loans" asp-action="Index">
-                <i class="bi bi-cash-stack"></i> Préstamos
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "WithdrawTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="WithdrawTransaction" asp-action="Index">
+                <i class="bi bi-arrow-up-circle"></i> Retiro
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CreditCards" ? "active" : "")"
-               asp-area="Admin" asp-controller="CreditCards" asp-action="Index">
-                <i class="bi bi-credit-card"></i> Tarjetas de Crédito
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CreditCardTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="CreditCardTransfer" asp-action="Index">
+                <i class="bi bi-credit-card"></i> Pago Tarjeta de Crédito
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SavingsAccounts" ? "active" : "")"
-               asp-area="Admin" asp-controller="SavingsAccounts" asp-action="Index">
-                <i class="bi bi-piggy-bank"></i> Cuentas de Ahorro
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LoanTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="LoanTransaction" asp-action="Index">
+                <i class="bi bi-cash-stack"></i> Pago de Préstamo
+            </a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TransferToThirdParty" ? "active" : "")"
+               asp-area="Teller" asp-controller="TransferToThirdParty" asp-action="Index">
+                <i class="bi bi-arrow-left-right"></i> Transferencia a Terceros
             </a>
         </nav>
 
@@ -294,7 +303,7 @@
             <div class="topbar-left">
                 <p class="page-title">@(ViewData["Title"] ?? "Dashboard")</p>
                 <p class="page-breadcrumb">
-                    Administrador /
+                    Cajero /
                     @(ViewData["Title"] ?? "Inicio")
                 </p>
             </div>
@@ -303,11 +312,11 @@
         <div class="topbar-right">
             <div class="topbar-user">
                 <div class="topbar-avatar">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "A")
+                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "T")
                 </div>
                 <div class="topbar-user-info">
                     <p class="user-name">@User.Identity?.Name</p>
-                    <p class="user-role">Administrador</p>
+                    <p class="user-role">Cajero</p>
                 </div>
             </div>
         </div>

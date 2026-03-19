@@ -10,12 +10,12 @@ namespace ArtemisBanking.Core.Aplication.Interfaces
         Task<bool> ConfirmCreditCardPayment(PayCreditCardDto dto);
         Task<bool> ConfirmDeposit(CashTransactionDto dto);
         Task<bool> ConfirmWithdraw(CashTransactionDto dto);
-        Task<bool> PayLoanAsync(PayInstallmentDto dto);
+        Task<bool> PayLoanAsync(PayLoanInstallmentDto dto);
         Task<bool> TransferToThirdPartyAsync(TransferToThirdPartyDto dto);
         Task<CreditCardPaymentConfirmationDto> ValidateCreditCardPayment(PayCreditCardDto dto);
         Task<ConfirmTransactionDto> ValidateDeposit(CashTransactionDto dto);
-        Task<LoanPaymentConfirmationDto> ValidateLoanPayment(PayInstallmentDto dto);
-        Task<TransferConfirmationDto> ValidateThirdPartyTransfer(TransferToThirdPartyDto dto);
+        Task<ConfirmLoanPaymentDto> ValidateLoanPayment(PayLoanInstallmentDto dto);
+        Task<ConfirmTransferToThirdPartyDto> ValidateThirdPartyTransfer(TransferToThirdPartyDto dto);
         Task<ConfirmTransactionDto> ValidateWithdraw(CashTransactionDto dto);
     }
 }

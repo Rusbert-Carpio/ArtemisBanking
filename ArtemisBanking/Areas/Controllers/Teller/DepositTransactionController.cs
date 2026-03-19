@@ -1,6 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.CashTransaction;
 using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.ViewModels.TellerView.Deposit;
+using ArtemisBanking.Core.Aplication.ViewModels.TellerView;
 using ArtemisBanking.Infrastructure.Identity.Entities;
 using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
@@ -37,14 +37,14 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             var teller = await GetUserSession();
 
-            return View(IndexView, new DepositTransactionViewModel
+            return View(IndexView, new CashTransactionViewModel
             {
                 TellerId = teller?.Id ?? ""
             });
         }
 
         [HttpPost]
-        public async Task<IActionResult> Index(DepositTransactionViewModel vm)
+        public async Task<IActionResult> Index(CashTransactionViewModel vm)
         {
             if (!ModelState.IsValid)
                 return View(IndexView, vm);
@@ -57,7 +57,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
                 var dto = _mapper.Map<CashTransactionDto>(vm);
                 var confirmation = await _transactionService.ValidateDeposit(dto);
 
-                return View(ConfirmView, new ConfirmDepositViewModel
+                return View(ConfirmView, new ConfirmCashTransactionViewModel
                 {
                     AccountNumber = vm.AccountNumber,
                     Amount = vm.Amount,
@@ -74,7 +74,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
 
         [HttpPost]
         [ActionName("Confirm")]
-        public async Task<IActionResult> ConfirmPost(ConfirmDepositViewModel vm)
+        public async Task<IActionResult> ConfirmPost(ConfirmCashTransactionViewModel vm)
         {
             try
             {

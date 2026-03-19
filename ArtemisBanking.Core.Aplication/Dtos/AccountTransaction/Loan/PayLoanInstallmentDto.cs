@@ -2,7 +2,7 @@
 
 namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan
 {
-    public class PayInstallmentDto
+    public class PayLoanInstallmentDto
     {
         [Required]
         [StringLength(9, MinimumLength = 9)]

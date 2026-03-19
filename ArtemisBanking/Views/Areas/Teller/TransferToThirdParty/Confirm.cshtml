@@ -1,0 +1,71 @@
+﻿@using ArtemisBanking.Core.Aplication.ViewModels.TellerView.TransferToThirdParty
+@model ConfirmTransferToThirdPartyViewModel
+
+@{
+    ViewData["Title"] = "Confirmar Transferencia";
+    Layout = "~/Views/Shared/_Layout_Teller.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+
+        @if (TempData["ErrorMessages"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i> @TempData["ErrorMessages"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card" style="border-radius: 16px;">
+
+            <div class="card-header px-4 py-4" style="border-radius: 16px 16px 0 0; border-left: 4px solid var(--accent);">
+                <h5 class="fw-bold mb-1">Confirmar Transferencia</h5>
+                <p class="text-muted small mb-0">Revisa los detalles antes de confirmar</p>
+            </div>
+
+            <div class="card-body px-4 py-4">
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Titular Destino</span>
+                        <span class="fw-semibold">@Model.DestinationAccountHolder</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Cuenta Origen</span>
+                        <span class="fw-semibold">**** @Model.OriginAccountNumber?[^4..]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Cuenta Destino</span>
+                        <span class="fw-semibold">**** @Model.DestinationAccountNumber?[^4..]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Monto a Transferir</span>
+                        <span class="fw-bold fs-5 text-success">@Model.Amount.ToString("C")</span>
+                    </li>
+                </ul>
+
+                <p class="text-center text-muted small mb-4">¿Deseas proceder con esta transferencia?</p>
+
+                <form asp-action="Confirm" method="post">
+                    <input type="hidden" asp-for="OriginAccountNumber" />
+                    <input type="hidden" asp-for="DestinationAccountNumber" />
+                    <input type="hidden" asp-for="Amount" />
+                    <input type="hidden" asp-for="TellerId" />
+                    <input type="hidden" asp-for="DestinationAccountHolder" />
+
+                    <div class="d-flex flex-column gap-2">
+                        <button type="submit" class="btn btn-success py-3 fw-semibold">
+                            Confirmar Transferencia
+                        </button>
+                        <a asp-action="Index" class="btn btn-danger py-3 fw-semibold">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>

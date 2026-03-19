@@ -1,5 +1,4 @@
-﻿// LoanTransactionController.cs
-using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan;
+﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels.TellerView.Loan;
 using ArtemisBanking.Infrastructure.Identity.Entities;
@@ -55,7 +54,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
 
             try
             {
-                var dto = _mapper.Map<PayInstallmentDto>(vm);
+                var dto = _mapper.Map<PayLoanInstallmentDto>(vm);
                 var confirmation = await _transactionService.ValidateLoanPayment(dto);
 
                 return View(ConfirmView, new ConfirmLoanPaymentViewModel
@@ -80,7 +79,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             try
             {
-                var dto = _mapper.Map<PayInstallmentDto>(vm);
+                var dto = _mapper.Map<PayLoanInstallmentDto>(vm);
                 await _transactionService.PayLoanAsync(dto);
                 return RedirectToAction("Index", "Home");
             }

@@ -1,0 +1,82 @@
+﻿@using ArtemisBanking.Core.Aplication.ViewModels.TellerView.CreditCard
+@model CreditCardPaymentConfirmationViewModel
+
+@{
+    ViewData["Title"] = "Confirmar Pago";
+    Layout = "~/Views/Shared/_Layout_Teller.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+
+        @if (TempData["ErrorMessages"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i> @TempData["ErrorMessages"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card" style="border-radius: 16px;">
+
+            <div class="card-header px-4 py-4" style="border-radius: 16px 16px 0 0; border-left: 4px solid var(--accent);">
+                <h5 class="fw-bold mb-1">Confirmar Pago</h5>
+                <p class="text-muted small mb-0">Revisa los detalles antes de confirmar</p>
+            </div>
+
+            <div class="card-body px-4 py-4">
+
+                <ul class="list-group list-group-flush mb-4">
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Titular</span>
+                        <span class="fw-semibold">@Model.CardHolderName</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Tarjeta</span>
+                        <span class="fw-semibold">**** @Model.CreditCardNumber[^4..]</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Deuda Actual</span>
+                        <span class="fw-semibold text-danger">@Model.CurrentDebt.ToString("C")</span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
+                        <span class="text-muted small fw-semibold text-uppercase">Monto a Pagar</span>
+                        <span class="fw-bold fs-5 text-success">@Model.AmountToPay.ToString("C")</span>
+                    </li>
+                    @if (Model.AmountToPay > Model.CurrentDebt)
+                    {
+                        <li class="list-group-item px-0 py-3">
+                            <div class="alert alert-info mb-0 py-2 small">
+                                <i class="bi bi-info-circle me-1"></i>
+                                El monto excede la deuda. Solo se cobrará
+                                <strong>@Model.CurrentDebt.ToString("C")</strong>.
+                            </div>
+                        </li>
+                    }
+                </ul>
+
+                <p class="text-center text-muted small mb-4">¿Deseas proceder con este pago?</p>
+
+                <form asp-action="Confirm" method="post">
+                    <input type="hidden" asp-for="CardHolderName" />
+                    <input type="hidden" asp-for="CurrentDebt" />
+                    <input type="hidden" asp-for="AmountToPay" />
+                    <input type="hidden" asp-for="CreditCardNumber" />
+                    <input type="hidden" asp-for="OriginAccountNumber" />
+                    <input type="hidden" asp-for="TellerId" />
+
+                    <div class="d-flex flex-column gap-2">
+                        <button type="submit" class="btn btn-success py-3 fw-semibold">
+                            Confirmar Pago
+                        </button>
+                        <a asp-action="Index" class="btn btn-danger py-3 fw-semibold">
+                            Cancelar
+                        </a>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>

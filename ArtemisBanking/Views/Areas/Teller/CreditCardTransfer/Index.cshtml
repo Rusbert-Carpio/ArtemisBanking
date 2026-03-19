@@ -1,0 +1,83 @@
+﻿@using ArtemisBanking.Core.Aplication.ViewModels.TellerView.CreditCard
+@model PayCreditCardViewModel
+
+@{
+    ViewData["Title"] = "Pago Tarjeta de Crédito";
+    Layout = "~/Views/Shared/_Layout_Teller.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-5">
+
+        @if (TempData["ErrorMessages"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i> @TempData["ErrorMessages"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card" style="border-radius: 16px;">
+
+            <div class="card-header px-4 py-4" style="border-radius: 16px 16px 0 0;">
+                <h5 class="fw-bold mb-1">Pago Tarjeta de Crédito</h5>
+                <p class="text-muted small mb-0">Complete los campos para procesar el pago</p>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <form asp-action="Index" method="post">
+                    <input type="hidden" asp-for="TellerId" />
+
+                    <div class="mb-4">
+                        <label asp-for="CreditCardNumber" class="form-label fw-semibold text-muted small text-uppercase">
+                            Número de Tarjeta
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="CreditCardNumber"
+                                   class="form-control"
+                                   placeholder="Ingrese el número de tarjeta" />
+                        </div>
+                        <span asp-validation-for="CreditCardNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="OriginAccountNumber" class="form-label fw-semibold text-muted small text-uppercase">
+                            Cuenta de Origen
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="OriginAccountNumber"
+                                   class="form-control"
+                                   placeholder="Ingrese el número de cuenta" />
+                        </div>
+                        <span asp-validation-for="OriginAccountNumber" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-5">
+                        <label asp-for="Amount" class="form-label fw-semibold text-muted small text-uppercase">
+                            Monto a Pagar
+                        </label>
+                        <div class="input-group">
+                            <input asp-for="Amount"
+                                   class="form-control"
+                                   type="number"
+                                   min="0.01"
+                                   step="0.01"
+                                   placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="Amount" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex flex-column gap-2">
+                        <button type="submit" class="btn btn-success py-3 fw-semibold">
+                            Continuar
+                        </button>
+                        <a asp-area="Teller" asp-controller="Home" asp-action="Index"
+                               class="btn btn-warning py-3 fw-semibold">
+                            Volver al Inicio
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -320,7 +320,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             }
         }
 
-        public async Task<LoanPaymentConfirmationDto> ValidateLoanPayment(PayInstallmentDto dto)
+        public async Task<ConfirmLoanPaymentDto> ValidateLoanPayment(PayLoanInstallmentDto dto)
         {
             try
             {
@@ -359,7 +359,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 var customerResponse = await _userService.GetByIdAsync(loan.CustomerId);
 
-                return new LoanPaymentConfirmationDto
+                return new ConfirmLoanPaymentDto
                 {
                     LoanHolderName = customerResponse.FirstName + " " + customerResponse.LastName,
                     AmountToPay = dto.amount
@@ -372,7 +372,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             }
         }
 
-        public async Task<bool> PayLoanAsync(PayInstallmentDto dto)
+        public async Task<bool> PayLoanAsync(PayLoanInstallmentDto dto)
         {
             try
             {
@@ -469,7 +469,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             }
         }
 
-        public async Task<TransferConfirmationDto> ValidateThirdPartyTransfer(TransferToThirdPartyDto dto)
+        public async Task<ConfirmTransferToThirdPartyDto> ValidateThirdPartyTransfer(TransferToThirdPartyDto dto)
         {
             try
             {
@@ -509,7 +509,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 var customerResponse = await _userService
                     .GetByIdAsync(destinationAccount.CustomerId);
 
-                return new TransferConfirmationDto
+                return new ConfirmTransferToThirdPartyDto
                 {
                     DestinationAccountHolder = $"{customerResponse.FirstName} {customerResponse.LastName}",
                     Amount = dto.Amount
