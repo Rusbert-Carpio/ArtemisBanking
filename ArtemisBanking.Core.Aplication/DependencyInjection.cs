@@ -1,4 +1,5 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.Mappings;
 using ArtemisBanking.Core.Aplication.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -16,6 +17,7 @@ namespace ArtemisBanking.Core.Aplication
             #region Services IOC
             services.AddScoped<ISavingsAccountService, SavingsAccountService>();
             services.AddScoped<IAccountTransactionService, AccountTransactionService>();
+            services.AddScoped<ITellerDashboardService, TellerDashboardService>();
             services.AddScoped<ILoanService, LoanService>();
             services.AddScoped<ICreditCardService, CreditCardService>();
             services.AddScoped<IDashboardService, DashboardService>();

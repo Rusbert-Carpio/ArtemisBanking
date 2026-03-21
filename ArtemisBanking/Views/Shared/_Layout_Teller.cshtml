@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Artemis Banking | Teller</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    @await RenderSectionAsync("Styles", required: false)
+
+    <style>
+        
+:root {
+            --sidebar-width: 260px;
+            --primary: #0f2847;
+            --primary-light: #1a3d6e;
+            --accent: #c9a84c;
+            --accent-hover: #e0bf6e;
+            --sidebar-text: #a8bbd4;
+            --sidebar-text-active: #ffffff;
+            --bg-main: #f0f4f9;
+            --card-shadow: 0 2px 12px rgba(15,40,71,0.08);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-main);
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            height: 100vh;
+            position: fixed;
+            top: 0; left: 0;
+            background: var(--primary);
+            display: flex;
+            flex-direction: column;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-brand {
+            padding: 24px 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-brand .brand-name {
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin: 0;
+        }
+
+        .sidebar-brand .brand-role {
+            color: var(--accent);
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin: 2px 0 0;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-section-label {
+            color: rgba(168,187,212,0.5);
+            font-size: 0.65rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 12px 20px 6px;
+        }
+
+        .sidebar-nav .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--sidebar-text);
+            padding: 10px 20px;
+            border-radius: 0;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+            margin: 1px 0;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            color: var(--sidebar-text-active);
+            background: rgba(255,255,255,0.06);
+            border-left-color: var(--accent);
+        }
+
+        .sidebar-nav .nav-link.active {
+            color: var(--sidebar-text-active);
+            background: rgba(201,168,76,0.12);
+            border-left-color: var(--accent);
+        }
+
+        .sidebar-nav .nav-link i {
+            font-size: 1rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-footer .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e07070;
+            font-size: 0.875rem;
+            font-weight: 500;
+            text-decoration: none;
+            padding: 8px 0;
+            transition: color 0.2s;
+        }
+
+        .sidebar-footer .nav-link:hover { color: #ff9999; }
+
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: 64px;
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 28px;
+            z-index: 900;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .topbar-left .page-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0;
+        }
+
+        .topbar-left .page-breadcrumb {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            margin: 0;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .topbar-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .topbar-user-info .user-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin: 0;
+            line-height: 1;
+        }
+
+        .topbar-user-info .user-role {
+            font-size: 0.7rem;
+            color: var(--accent);
+            margin: 2px 0 0;
+            line-height: 1;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: 64px;
+            padding: 28px;
+            min-height: calc(100vh - 64px);
+        }
+
+        .card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            border-radius: 12px 12px 0 0 !important;
+            padding: 16px 20px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+        }
+
+        @@media (max-width: 991px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .sidebar-overlay.open { display: block; }
+            .topbar { left: 0; }
+            .main-content { margin-left: 0; }
+            .topbar-mobile-btn { display: flex !important; }
+        }
+    </style>
+
+</head>
+<body>
+
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <p class="brand-name">🏦 Artemis Banking</p>
+            <p class="brand-role">Panel Cajero</p>
+        </div>
+
+        <nav class="sidebar-nav">
+            <p class="nav-section-label">Principal</p>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["action"]?.ToString() == "Index" && ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+               asp-area="Teller" asp-controller="Home" asp-action="Index">
+                <i class="bi bi-speedometer2"></i> Dashboard
+            </a>
+
+            <p class="nav-section-label">Transacciones</p>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "DepositTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="DepositTransaction" asp-action="Index">
+                <i class="bi bi-arrow-down-circle"></i> Depósito
+            </a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "WithdrawTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="WithdrawTransaction" asp-action="Index">
+                <i class="bi bi-arrow-up-circle"></i> Retiro
+            </a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CreditCardTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="CreditCardTransfer" asp-action="Index">
+                <i class="bi bi-credit-card"></i> Pago Tarjeta de Crédito
+            </a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LoanTransaction" ? "active" : "")"
+               asp-area="Teller" asp-controller="LoanTransaction" asp-action="Index">
+                <i class="bi bi-cash-stack"></i> Pago de Préstamo
+            </a>
+
+            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TransferToThirdParty" ? "active" : "")"
+               asp-area="Teller" asp-controller="TransferToThirdParty" asp-action="Index">
+                <i class="bi bi-arrow-left-right"></i> Transferencia a Terceros
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a class="nav-link" asp-controller="Login" asp-action="Logout" asp-area="">
+                <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+            </a>
+        </div>
+    </aside>
+
+    <header class="topbar">
+        <div class="d-flex align-items-center gap-3">
+            <button class="btn btn-sm btn-light d-none topbar-mobile-btn"
+                    id="sidebarToggle" onclick="openSidebar()">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+
+            <div class="topbar-left">
+                <p class="page-title">@(ViewData["Title"] ?? "Dashboard")</p>
+                <p class="page-breadcrumb">
+                    Cajero /
+                    @(ViewData["Title"] ?? "Inicio")
+                </p>
+            </div>
+        </div>
+
+        <div class="topbar-right">
+            <div class="topbar-user">
+                <div class="topbar-avatar">
+                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "T")
+                </div>
+                <div class="topbar-user-info">
+                    <p class="user-name">@User.Identity?.Name</p>
+                    <p class="user-role">Cajero</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        @RenderBody()
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function openSidebar() {
+            document.getElementById('sidebar').classList.add('open');
+            document.getElementById('sidebarOverlay').classList.add('open');
+        }
+        function closeSidebar() {
+            document.getElementById('sidebar').classList.remove('open');
+            document.getElementById('sidebarOverlay').classList.remove('open');
+        }
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

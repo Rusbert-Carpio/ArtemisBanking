@@ -1,4 +1,4 @@
-﻿using ArtemisBanking.Core.Application.Dtos.Transaction;
+﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction;
 
 namespace ArtemisBanking.Core.Aplication.Dtos.SavingsAccount
 {
