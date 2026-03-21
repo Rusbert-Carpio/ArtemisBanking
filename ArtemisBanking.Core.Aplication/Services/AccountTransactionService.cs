@@ -67,6 +67,9 @@ namespace ArtemisBanking.Core.Aplication.Services
         {
             try
             {
+
+                var loggedUser = await _userService.GetLoggedUserAsync();
+
                 var depositValidations = await ValidateDeposit(dto);
 
                 var _transactionRepository = _repositoryFactory.GetRepository<AccountTransaction>();
@@ -93,7 +96,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Origin = "Deposito",
                     CreatedDate = DateTime.Now,
                     Beneficiary = dto.AccountNumber,
-                    CreatedById = dto.TellerId,
+                    CreatedById = loggedUser.Id ?? "",
                     Status = TransactionStatus.Approved,
                     DestinationAccountId = account.Id
                 };
@@ -163,6 +166,9 @@ namespace ArtemisBanking.Core.Aplication.Services
         {
             try
             {
+
+                var loggedUser = await _userService.GetLoggedUserAsync();
+
                 var withDrawValidation = await ValidateWithdraw(dto);
 
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
@@ -185,7 +191,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     OperationType = OperationType.Withdrawal,
                     Origin = dto.AccountNumber,
                     Beneficiary = "Retiro",
-                    CreatedById = dto.TellerId
+                    CreatedById = loggedUser.Id ?? ""
                 };
 
                 await SaveTransactionAsync(transaction);
@@ -263,6 +269,8 @@ namespace ArtemisBanking.Core.Aplication.Services
         {
             try
             {
+                var loggedUser = await _userService.GetLoggedUserAsync();
+
                 var validationResult = await ValidateCreditCardPayment(dto);
 
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
@@ -298,7 +306,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
                     OperationType = OperationType.CreditCardPayment,
-                    CreatedById = dto.TellerId,
+                    CreatedById = loggedUser.Id ?? "",
                     OriginId = account.Id,
                     CreditCardId = card.Id
                 };
@@ -376,6 +384,8 @@ namespace ArtemisBanking.Core.Aplication.Services
         {
             try
             {
+                var loggedUser = await _userService.GetLoggedUserAsync();
+
                 var loanPaymentValidation = await ValidateLoanPayment(dto);
 
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
@@ -450,7 +460,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     OperationType = OperationType.LoanPayment,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
-                    CreatedById = dto.TellerId,
+                    CreatedById = loggedUser.Id ?? "",
                     Origin = account.AccountId.ToString(),
                     Beneficiary = loan?.LoanNumber ?? ""
                 };
@@ -525,6 +535,8 @@ namespace ArtemisBanking.Core.Aplication.Services
         {
             try
             {
+                var loggedUser = await _userService.GetLoggedUserAsync();
+
                 var validationResponse = await ValidateThirdPartyTransfer(dto);
 
                 var originAccount = await _repositoryFactory.GetRepository<SavingAccount>()
@@ -556,7 +568,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     OperationType = OperationType.BetweenAccounts,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
-                    CreatedById = dto.TellerId,
+                    CreatedById = loggedUser.Id ?? "",
                     Origin = originAccount.AccountId.ToString(),
                     Beneficiary = destinationAccount.AccountId.ToString(),
                 };
@@ -572,7 +584,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     OperationType = OperationType.BetweenAccounts,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
-                    CreatedById = dto.TellerId,
+                    CreatedById = loggedUser.Id ?? "",
                     Origin = originAccount.AccountId.ToString(),
                     Beneficiary = destinationAccount.AccountId.ToString(),
                 };

@@ -37,10 +37,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             var teller = await GetUserSession();
 
-            return View(IndexView, new PayCreditCardViewModel
-            {
-                TellerId = teller?.Id ?? ""
-            });
+            return View(IndexView, new PayCreditCardViewModel { });
         }
 
         [HttpPost]
@@ -56,12 +53,11 @@ namespace ArtemisBanking.Areas.Controllers.Teller
 
                 return View(ConfirmView, new CreditCardPaymentConfirmationViewModel
                 {
-                    CardHolderName = confirmation.CardHolderName,
+                    CardHolderName = confirmation.CardHolderName ?? "",
                     CurrentDebt = confirmation.CurrentDebt,
                     AmountToPay = vm.Amount,
                     CreditCardNumber = vm.CreditCardNumber,
                     OriginAccountNumber = vm.OriginAccountNumber,
-                    TellerId = vm.TellerId
                 });
             }
             catch (Exception ex)
@@ -79,10 +75,9 @@ namespace ArtemisBanking.Areas.Controllers.Teller
             {
                 var dto = new PayCreditCardDto
                 {
-                    CreditCardNumber = vm.CreditCardNumber,
+                    CreditCardNumber = vm.CreditCardNumber ?? "",
                     Amount = vm.AmountToPay,
-                    TellerId = vm.TellerId,
-                    OriginAccountNumber = vm.OriginAccountNumber
+                    OriginAccountNumber = vm.OriginAccountNumber ?? ""
                 };
 
                 await _transactionService.ConfirmCreditCardPayment(dto);

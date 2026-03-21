@@ -37,10 +37,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             var teller = await GetUserSession();
 
-            return View(IndexView, new CashTransactionViewModel
-            {
-                TellerId = teller?.Id ?? ""
-            });
+            return View(IndexView, new CashTransactionViewModel { });
         }
 
         [HttpPost]
@@ -48,9 +45,6 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             if (!ModelState.IsValid)
                 return View(IndexView, vm);
-
-            var teller = await GetUserSession();
-            vm.TellerId = teller?.Id ?? "";
 
             try
             {
@@ -61,7 +55,6 @@ namespace ArtemisBanking.Areas.Controllers.Teller
                 {
                     AccountNumber = vm.AccountNumber,
                     Amount = vm.Amount,
-                    TellerId = vm.TellerId,
                     CustomerName = confirmation.CustomerName
                 });
             }

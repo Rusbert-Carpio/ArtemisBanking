@@ -4,6 +4,6 @@ namespace ArtemisBanking.Core.Aplication.Interfaces.Services
 {
     public interface ITellerDashboardService
     {
-        Task<TellerDashboardDto> GetDashboardAsync(string? loggedUserId = null);
+        Task<TellerDashboardDto> GetDashboardAsync();
     }
 }

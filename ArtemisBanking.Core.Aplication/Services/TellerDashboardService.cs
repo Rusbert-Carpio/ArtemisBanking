@@ -21,14 +21,16 @@ namespace ArtemisBanking.Core.Aplication.Services
             _userService = userService;
         }
 
-        public async Task<TellerDashboardDto> GetDashboardAsync(string? loggedUserId = null)
+        public async Task<TellerDashboardDto> GetDashboardAsync()
         {
             var repository = _repositoryFactory.GetRepository<AccountTransaction>();
 
-            if (string.IsNullOrWhiteSpace(loggedUserId))
+            var loggedUser = await _userService.GetLoggedUserAsync();
+
+            if (string.IsNullOrWhiteSpace(loggedUser.Id))
                 throw new ArgumentException("El usuario logueado es requerido.");
 
-            var userServiceResponse = await _userService.GetByIdAsync(loggedUserId);
+            var userServiceResponse = await _userService.GetByIdAsync(loggedUser.Id);
 
             if (userServiceResponse == null)
                 throw new Exception($"Error al obtener el usuario del repositorio");
@@ -38,7 +40,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             var baseQuery = repository
                 .Query()
-                .Where(t => t.CreatedById == loggedUserId &&
+                .Where(t => t.CreatedById == loggedUser.Id &&
                             t.CreatedDate >= today &&
                             t.CreatedDate < tomorrow);
 

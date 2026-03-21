@@ -35,8 +35,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             try
             {
-                var teller = await GetUserSession();
-                var dashboard = await _dashBoardService.GetDashboardAsync(teller?.Id ?? "");
+                var dashboard = await _dashBoardService.GetDashboardAsync();
 
                 var dashboardVm = _mapper.Map<TellerDashboardViewModel>(dashboard);
 
