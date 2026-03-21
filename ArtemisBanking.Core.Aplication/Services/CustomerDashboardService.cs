@@ -110,16 +110,16 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             return transactions
                 .Where(t => !t.IsDeleted &&
-                       (t.OriginAccountId == savingAccountId ||
+                       (t.OriginId == savingAccountId ||
                         t.DestinationAccountId == savingAccountId))
                 .OrderByDescending(t => t.CreatedDate)
                 .Select(t => new CustomerAccountTransactionViewModel
                 {
                     Date = t.CreatedDate,
                     Amount = t.Amount,
-                    TransactionType = t.TransactionType.ToString(),
+                    TransactionType = t.OperationType.ToString(),
                     Status = t.Status.ToString(),
-                    OriginAccount = t.OriginAccountId.ToString() ?? "",
+                    OriginAccount = t.OriginId.ToString() ?? "",
                     DestinationAccount = t.DestinationAccountId.ToString() ?? ""
                 }).ToList();
         }
