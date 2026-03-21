@@ -1,0 +1,28 @@
+﻿@{
+    var icon = ViewData["Icon"]?.ToString();
+    var label = ViewData["Label"]?.ToString();
+    var value = ViewData["Value"];
+    var sub = ViewData["Sub"]?.ToString();
+    var color = ViewData["Color"]?.ToString() ?? "#0f2847";
+}
+
+<div class="card h-100">
+    <div class="card-body d-flex align-items-center gap-3 p-4">
+        <div style="width:48px; height:48px; border-radius:12px;
+                    background:@color + '18';
+                    display:flex; align-items:center;
+                    justify-content:center; flex-shrink:0;">
+            <i class="bi @icon fs-5" style="color:@color"></i>
+        </div>
+        <div>
+            <p class="text-muted mb-1" style="font-size:0.75rem;
+               text-transform:uppercase; letter-spacing:.5px;">
+                @label
+            </p>
+            <p class="fw-bold mb-0" style="color:#0f2847; font-size:1.3rem;">
+                @value
+            </p>
+            <p class="text-muted mb-0" style="font-size:0.75rem;">@sub</p>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,4 @@
-﻿using ArtemisBanking.Core.Domain.Common.Enum;
+using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
 using System.ComponentModel.DataAnnotations.Schema;
 
