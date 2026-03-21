@@ -29,14 +29,10 @@ namespace ArtemisBanking.Areas.Controllers.Teller
             _transactionService = transactionService;
         }
 
-        private async Task<ApplicationUser?> GetUserSession()
-            => await _userManager.GetUserAsync(User);
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            var teller = await GetUserSession();
-
             return View(IndexView, new CashTransactionViewModel { });
         }
 

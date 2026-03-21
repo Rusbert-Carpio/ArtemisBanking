@@ -27,8 +27,6 @@ namespace ArtemisBanking.Areas.Controllers.Teller
             _mapper = mapper;
         }
 
-        private async Task<ApplicationUser?> GetUserSession()
-            => await _userManager.GetUserAsync(User);
 
         [HttpGet]
         public async Task<IActionResult> Index()
