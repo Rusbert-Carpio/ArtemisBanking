@@ -12,6 +12,8 @@
         public int TermInMonths { get; set; }
         public decimal InterestRate { get; set; }
         public decimal TotalAmountToPay { get; set; }
+        public decimal AmountPaid { get; set; }
+        public decimal PendingAmount { get; set; }
         public required string Status { get; set; }
         public bool IsHighRisk { get; set; }
         public DateTime CreatedDate { get; set; }

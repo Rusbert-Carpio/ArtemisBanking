@@ -22,17 +22,18 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int Id { get; set; }
 
         // FK
-        public required string CustomerId { get; set; }         // FK to AppUser (Role: Customer)
-        public required string AdminId { get; set; }            // FK to AppUser (Role: Admin)
+        public string? CustomerId { get; set; }         // FK to AppUser (Role: Customer)
+        public string? AdminId { get; set; }            // FK to AppUser (Role: Admin)
 
         // Properties
-        public required string LoanNumber { get; set; }         // Must Be 9 digits, Unique
-        public required decimal Capital { get; set; }           // Capital amount approved
-        public required decimal MonthlyMayment { get; set; }    // Installments
-        public required int TermInMonths { get; set; }          // duration (6 - 60 months)
-        public required decimal InterestRate { get; set; }      // Anual interest porcentage (Ej: 12% Interes anual)
-        public required decimal TotalAmountToPay { get; set; }
-
+        public string? LoanNumber { get; set; }         // Must Be 9 digits, Unique
+        public decimal Capital { get; set; }           // Capital amount approved
+        public decimal MonthlyMayment { get; set; }    // Installments
+        public int TermInMonths { get; set; }          // duration (6 - 60 months)
+        public decimal InterestRate { get; set; }      // Anual interest porcentage (Ej: 12% Interes anual)
+        public decimal TotalAmountToPay { get; set; }
+        public decimal AmountPaid { get; set; } 
+        public decimal PendingAmount => TotalAmountToPay - AmountPaid;
         public LoanStatus Status { get; set; }
 
         // Inherited

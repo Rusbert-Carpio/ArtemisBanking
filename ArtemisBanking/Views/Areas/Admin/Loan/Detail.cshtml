@@ -1,0 +1,215 @@
+﻿@model ArtemisBanking.Core.Aplication.Dtos.Loan.LoanDto
+@{
+    ViewData["Title"] = "Detalle del Préstamo";
+    var installments = ViewBag.Installments as
+        List<ArtemisBanking.Core.Aplication.Dtos.Loan.LoanInstallmentDto> ?? new();
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="Loan" asp-action="Index"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Detalle del Préstamo</h5>
+        <small class="text-muted">Tabla de amortización y resumen</small>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-cash-stack" style="color:#c9a84c"></i>
+        Resumen
+        <span class="badge ms-auto"
+              style="background:@(Model.Status == "Active" ? "#dcfce7" : "#f1f5f9");
+                     color:@(Model.Status == "Active" ? "#166534" : "#475569");">
+            @(Model.Status == "Active" ? "Activo" : "Completado")
+        </span>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Número
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847; font-family:monospace;">
+                    @Model.LoanNumber
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Cliente
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    @Model.CustomerFullName
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Capital
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    RD$ @Model.Capital.ToString("N2")
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Total a Pagar
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    RD$ @Model.TotalAmountToPay.ToString("N2")
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Total Pagado
+                </p>
+                <p class="fw-semibold mb-0" style="color:#166534;">
+                    RD$ @Model.AmountPaid.ToString("N2")
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Pendiente
+                </p>
+                <p class="fw-semibold mb-0" style="color:#991b1b;">
+                    RD$ @Model.PendingAmount.ToString("N2")
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Cuota Mensual
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    RD$ @Model.MonthlyPayment.ToString("N2")
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Tasa Anual
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    @Model.InterestRate %
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Plazo
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    @Model.TermInMonths meses
+                </p>
+            </div>
+            <div class="col-md-3 col-6">
+                <p class="text-muted mb-1"
+                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                    Creado el
+                </p>
+                <p class="fw-semibold mb-0" style="color:#0f2847;">
+                    @Model.CreatedDate.ToString("dd/MM/yyyy")
+                </p>
+            </div>
+
+            <div class="col-12 mt-2">
+                @{
+                    var progress = Model.TotalAmountToPay > 0
+                    ? (int)((Model.AmountPaid / Model.TotalAmountToPay) * 100)
+                    : 0;
+                }
+                <div class="d-flex justify-content-between mb-1">
+                    <small class="text-muted">Progreso de pago</small>
+                    <small class="fw-semibold" style="color:#0f2847;">@progress%</small>
+                </div>
+                <div class="progress" style="height:8px; border-radius:8px;">
+                    <div class="progress-bar" role="progressbar"
+                         style="width:@progress%; background:#c9a84c; border-radius:8px;">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center gap-2">
+        <i class="bi bi-table" style="color:#c9a84c"></i>
+        Tabla de Amortización
+        <span class="badge ms-1" style="background:#0f2847; color:#fff;">
+            @installments.Count cuotas
+        </span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                              text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">N°</th>
+                        <th>Vencimiento</th>
+                        <th>Cuota</th>
+                        <th>Capital</th>
+                        <th>Interés</th>
+                        <th>Saldo</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var inst in installments)
+                    {
+                        <tr style="@(inst.IsLate ? "background:#fff7ed;" : "")">
+                            <td class="ps-4 text-muted">@inst.InstallmentNumber</td>
+                            <td class="text-muted">
+                                @inst.DueDate.ToString("dd/MM/yyyy")
+                            </td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @inst.PaymentAmount.ToString("N2")
+                            </td>
+                            <td class="text-muted">
+                                RD$ @inst.PrincipalPaid.ToString("N2")
+                            </td>
+                            <td class="text-muted">
+                                RD$ @inst.InterestPaid.ToString("N2")
+                            </td>
+                            <td class="text-muted">
+                                RD$ @inst.BalanceAfter.ToString("N2")
+                            </td>
+                            <td>
+                                @if (inst.IsPaid)
+                                {
+                                    <span class="badge"
+                                          style="background:#dcfce7; color:#166534;">
+                                        Pagada
+                                    </span>
+                                }
+                                else if (inst.IsLate)
+                                {
+                                    <span class="badge"
+                                          style="background:#fee2e2; color:#991b1b;">
+                                        Atrasada
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge"
+                                          style="background:#f1f5f9; color:#475569;">
+                                        Pendiente
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

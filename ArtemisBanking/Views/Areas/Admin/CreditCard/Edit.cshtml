@@ -1,0 +1,140 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CreditCardViewModel
+@{
+    ViewData["Title"] = "Editar Límite de Crédito";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Editar Límite de Crédito</h5>
+        <small class="text-muted">El nuevo límite no puede ser menor a la deuda actual</small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-credit-card" style="color:#c9a84c"></i>
+                Información de la Tarjeta
+            </div>
+            <div class="card-body p-4">
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show"
+                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <div class="row g-3 mb-4 p-3"
+                     style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Cliente
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847;">
+                            @Model.CustomerFullName
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Deuda Actual
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#991b1b;">
+                            RD$ @Model.CurrentDebit.ToString("N2")
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Límite Actual
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847;">
+                            RD$ @Model.CreditLimit.ToString("N2")
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Disponible
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#166534;">
+                            RD$ @Model.AvailableBalance.ToString("N2")
+                        </p>
+                    </div>
+                </div>
+
+                <form asp-area="Admin" asp-controller="CreditCard"
+                      asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CustomerId" />
+                    <input type="hidden" asp-for="CurrentDebit" />
+                    <input type="hidden" asp-for="Status" />
+
+                    <div class="mb-4">
+                        <label asp-for="CreditLimit" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Nuevo Límite de Crédito
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="border-radius:8px 0 0 8px; background:#f8fafc;
+                                         color:#64748b; font-size:0.85rem;">
+                                RD$
+                            </span>
+                            <input asp-for="CreditLimit" class="form-control" type="number"
+                                   min="@Model.CurrentDebit" step="0.01" placeholder="0.00"
+                                   style="border-radius:0 8px 8px 0;" />
+                        </div>
+                        <small class="text-muted">
+                            El mínimo permitido es RD$ @Model.CurrentDebit.ToString("N2")
+                            (deuda actual).
+                        </small>
+                        <span asp-validation-for="CreditLimit" class="text-danger small d-block"></span>
+                    </div>
+                    <div class="mb-4">
+                        <label asp-for="CutDay" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                    text-transform:uppercase; letter-spacing:.5px;">
+                            Día de Corte
+                        </label>
+                        <select asp-for="CutDay" class="form-select" style="border-radius:8px;">
+                            @foreach (var day in new[] { 1, 5, 10, 15, 20, 25, 28 })
+                            {
+                                <option value="@day">Día @day de cada mes</option>
+                            }
+                        </select>
+                        <span asp-validation-for="CutDay" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2"
+                         style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+                           class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check-lg me-1"></i> Guardar Cambios
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -16,8 +16,8 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int Id { get; set; }
 
         // FK
-        public required string CustomerId { get; set; }         // FK to AppUser (Role: Customer) 
-        public required int BeneficiaryAccountId { get; set; }
+        public string? CustomerId { get; set; }         // FK to AppUser (Role: Customer) 
+        public int BeneficiaryAccountId { get; set; }
 
         // Properties
         public required DateTime CreatedAt { get; set; }
