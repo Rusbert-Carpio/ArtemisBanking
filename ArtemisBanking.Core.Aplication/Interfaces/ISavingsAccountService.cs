@@ -10,6 +10,7 @@ namespace ArtemisBanking.Core.Aplication.Interfaces
 {
     public interface ISavingsAccountService
     {
+        Task<List<SavingsAccountDto>> GetAllAsync();
         Task<SavingsAccountDto> CreateAsync(SavingsAccountViewModel vm);
         Task<SavingsAccountDto> GetByIdAsync(int id);
         Task<List<SavingsAccountDto>> GetByCustomerIdAsync(string customerId);

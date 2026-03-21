@@ -5,6 +5,7 @@ using ArtemisBanking.Core.Aplication.ViewModels;
 using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.Entities;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
+using AutoMapper;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -14,19 +15,19 @@ namespace ArtemisBanking.Core.Aplication.Services
     {
         private readonly IRepositoryFactory _repositoryFactory;
         private readonly IAuthenticationService _authService;
-        private readonly ILogger<SavingsAccountService> _logger;
         private readonly IApplicationUserService _userService;
+        private readonly IMapper _mapper;
 
         public SavingsAccountService(
             IRepositoryFactory repositoryFactory,
             IAuthenticationService authService,
-            ILogger<SavingsAccountService> logger,
-            IApplicationUserService userService)
+            IApplicationUserService userService,
+            IMapper mapper)
         {
             _repositoryFactory = repositoryFactory;
             _authService = authService;
-            _logger = logger;
             _userService = userService;
+            _mapper = mapper;
         }
 
         public async Task<SavingsAccountDto> CreateAsync(SavingsAccountViewModel vm)
@@ -55,7 +56,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             await repo.AddAsync(account);
 
-            var dto = MapToDto(account);
+            var dto = _mapper.Map<SavingsAccountDto>(account);
             dto.CustomerFullName = vm.CustomerFullName;
             return dto;
         }
@@ -70,12 +71,12 @@ namespace ArtemisBanking.Core.Aplication.Services
                 q => q.Include(a => a.IncomingTransactions).Include(a => a.OutgoingTransactions)
                        .Include(a => a.Beneficiaries),
                 x => x.Id == id
-                     && !x.IsDeleted);
+                     && !x.IsDeleted && x.AdminId == loggedUser.ParentApplicationUserId);
 
             if (account == null)
                 throw new ArgumentException("Cuenta de ahorro no encontrada.");
 
-            var dto = MapToDto(account);
+            var dto = _mapper.Map<SavingsAccountDto>(account);
 
             var customer = await _userService.GetByIdAsync(account.CustomerId);
             dto.CustomerFullName = customer != null
@@ -83,6 +84,31 @@ namespace ArtemisBanking.Core.Aplication.Services
                 : null;
 
             return dto;
+        }
+
+        public async Task<List<SavingsAccountDto>> GetAllAsync()
+        {
+            var repo = _repositoryFactory.GetRepository<SavingAccount>();
+
+            var accounts = await repo.GetAllAsync(
+                q => q.OrderByDescending(a => a.CreatedDate),
+                x => !x.IsDeleted);
+
+            if (accounts == null || !accounts.Any())
+                throw new ArgumentException("No se encontraron cuentas de ahorro.");
+
+            var result = new List<SavingsAccountDto>();
+            foreach (var account in accounts)
+            {
+                var dto = _mapper.Map<SavingsAccountDto>(account);
+                var customer = await _userService.GetByIdAsync(account.CustomerId);
+                dto.CustomerFullName = customer != null
+                    ? $"{customer.FirstName} {customer.LastName}"
+                    : null;
+                result.Add(dto);
+            }
+
+            return result;
         }
 
         public async Task<List<SavingsAccountDto>> GetByCustomerIdAsync(string customerId)
@@ -94,15 +120,15 @@ namespace ArtemisBanking.Core.Aplication.Services
             var accounts = await repo.GetAllAsync(
                 q => q.Include(a => a.IncomingTransactions).Include(a => a.OutgoingTransactions)
                        .OrderByDescending(a => a.CreatedDate),
-                x => x.CustomerId.ToString() == customerId
-                     && !x.IsDeleted);
+                x => x.CustomerId == customerId
+                     && !x.IsDeleted && x.AdminId == loggedUser.ParentApplicationUserId);
 
             if (accounts == null || !accounts.Any())
             {
                 throw new ArgumentException("No se encontraron cuentas para este cliente.");
             }
 
-            return accounts.Select(MapToDto).ToList();
+            return _mapper.Map<List<SavingsAccountDto>>(accounts);
         }
 
         public async Task UpdateAsync(SavingsAccountViewModel vm)
@@ -111,14 +137,10 @@ namespace ArtemisBanking.Core.Aplication.Services
             var repo = _repositoryFactory.GetRepository<SavingAccount>();
 
             var account = await repo.GetAsync(
-                x => x.Id == vm.Id && !x.IsDeleted);
+                x => x.Id == vm.Id && !x.IsDeleted && x.AdminId == loggedUser.ParentApplicationUserId);
 
             if (account == null)
-            {
-                _logger.LogWarning("User {UserId} - SavingsAccount {AccountId} not found",
-                    loggedUser.Id, vm.Id);
                 throw new ArgumentException("Cuenta de ahorro no encontrada.");
-            }
 
             // Solo se puede actualizar el depósito adicional agregar fondos
             if (vm.AdditionalDeposit > 0)
@@ -133,7 +155,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             var repo = _repositoryFactory.GetRepository<SavingAccount>();
 
             var account = await repo.GetAsync(
-                x => x.Id == id && !x.IsDeleted);
+                x => x.Id == id && !x.IsDeleted && x.AdminId == loggedUser.ParentApplicationUserId);
 
             if (account == null)
                 throw new ArgumentException("Cuenta de ahorro no encontrada.");
@@ -168,20 +190,26 @@ namespace ArtemisBanking.Core.Aplication.Services
                 if (primaryAccount == null)
                     throw new InvalidOperationException("No se encontró la cuenta principal del cliente.");
 
+                // Guardar saldo antes de transferir
+                account.BalanceAtCancellation = account.Balance;
+                account.CancelledAt = DateTime.UtcNow;
+
                 primaryAccount.Balance += account.Balance;
                 account.Balance = 0;
 
                 await repo.UpdateAsync(primaryAccount);
             }
+            else
+            {
+                // Si no tenía saldo igual guardamos 0 y la fecha
+                account.BalanceAtCancellation = 0;
+                account.CancelledAt = DateTime.UtcNow;
+            }
 
             account.Status = SavingsAccountStatus.Cancelled;
             account.IsActive = false;
-            account.IsDeleted = true;
 
             await repo.UpdateAsync(account);
-
-            _logger.LogInformation("User {UserId} cancelled savings account {AccountId}",
-                loggedUser.Id, id);
         }
 
         public async Task ChangeStatusAsync(int id)
@@ -190,7 +218,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             var repo = _repositoryFactory.GetRepository<SavingAccount>();
 
             var account = await repo.GetAsync(
-                x => x.Id == id && !x.IsDeleted);
+                x => x.Id == id && !x.IsDeleted && x.AdminId == loggedUser.ParentApplicationUserId);
 
             if (account == null)
                 throw new ArgumentException("Cuenta de ahorro no encontrada.");
@@ -225,22 +253,6 @@ namespace ArtemisBanking.Core.Aplication.Services
             return accountNumber;
         }
 
-        private SavingsAccountDto MapToDto(SavingAccount account)
-        {
-            return new SavingsAccountDto
-            {
-                Id = account.Id,
-                AccountNumber = account.AccountId.ToString(),
-                Balance = account.Balance,
-                AccountType = account.AccountType.ToString(),
-                Status = account.Status.ToString(),
-                CustomerId = account.CustomerId.ToString(),
-                CreatedById = account.CreatedById,
-                CreatedDate = account.CreatedDate,
-                HasError = false,
-                Errors = []
-            };
-        }
 
         private async Task<ApplicationUserDto> GetLoggedUser()
         {

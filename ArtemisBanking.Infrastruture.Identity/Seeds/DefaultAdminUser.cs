@@ -12,6 +12,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Seeds
         {
             if (await userManager.FindByEmailAsync("20242517@itla.edu.do") == null)
             {
+                var id = Guid.NewGuid().ToString();
                 var poweruser = new ApplicationUser
                 {
                     UserName = "Kimetsu23",
@@ -22,6 +23,8 @@ namespace ArtemisBanking.Infrastructure.Identity.Seeds
                     Identification = "00000000000",
                     CreatedById = "",
                     CreatedDate = DateTime.Now,
+                    Id = id,
+                    ParentApplicationUserId = id,
                     PhoneNumber = "8496339429",
                     IsDeleted = false,
                     IsActive = true

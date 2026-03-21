@@ -20,10 +20,10 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int? CommerceId { get; set; }
 
         // Properties
-        public required decimal Amount { get; set; }
-        public required string Commerce { get; set; }                         // Or Description
-        public required CreditCardTransactionType? Type { get; set; }         // Purchase or CashAdvance
-        public required TransactionStatus? Status { get; set; }     
+        public decimal Amount { get; set; }
+        public string? Commerce { get; set; }                         // Or Description
+        public CreditCardTransactionType? Type { get; set; }         // Purchase or CashAdvance
+        public TransactionStatus? Status { get; set; }     
 
         // Inherited
         public bool IsDeleted { get; set; }

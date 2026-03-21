@@ -1,6 +1,11 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos;
+using ArtemisBanking.Core.Aplication.Dtos.CreditCard;
+using ArtemisBanking.Core.Aplication.Dtos.Loan;
+using ArtemisBanking.Core.Aplication.Dtos.SavingsAccount;
 using ArtemisBanking.Core.Aplication.ViewModels;
+using ArtemisBanking.Core.Application.Dtos.Transaction;
 using ArtemisBanking.Core.Application.ViewModels;
+using ArtemisBanking.Core.Domain.Entities;
 using AutoMapper;
 using System.Transactions;
 
@@ -10,23 +15,86 @@ namespace ArtemisBanking.Core.Aplication.Mappings
     {
         public GeneralProfile()
         {
-
-            #region SavingsAccount
+            #region AccountTransaction
+            CreateMap<AccountTransaction, AccountTransactionDto>()
+                .ForMember(d => d.Date, o => o.MapFrom(s => s.CreatedDate))
+                .ForMember(d => d.OperationType, o => o.MapFrom(s => s.OperationType.ToString()))
+                .ForMember(d => d.MovementType, o => o.MapFrom(s => s.MovementType.ToString()))
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()));
             #endregion
 
-            #region Transaction
+            #region SavingsAccount
+            CreateMap<SavingAccount, SavingsAccountDto>()
+                .ForMember(d => d.AccountNumber, o => o.MapFrom(s => s.AccountId.ToString()))
+                .ForMember(d => d.AccountType, o => o.MapFrom(s => s.AccountType.ToString()))
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+                .ForMember(d => d.CustomerId, o => o.MapFrom(s => s.CustomerId.ToString()))
+                .ForMember(d => d.Transactions, o => o.MapFrom(s =>
+                    (s.IncomingTransactions ?? new List<AccountTransaction>())
+                    .Concat(s.OutgoingTransactions ?? new List<AccountTransaction>())
+                    .OrderByDescending(t => t.CreatedDate)
+                    .ToList()))
+                .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.HasError, o => o.Ignore())
+                .ForMember(d => d.Errors, o => o.Ignore());
+
+            CreateMap<SavingsAccountViewModel, SavingAccount>()
+                .ForMember(d => d.AccountId, o => o.Ignore())
+                .ForMember(d => d.AdminId, o => o.Ignore())
+                .ForMember(d => d.IsActive, o => o.Ignore())
+                .ForMember(d => d.CreatedAt, o => o.Ignore())
+                .ForMember(d => d.Status, o => o.Ignore())
+                .ForMember(d => d.IsDeleted, o => o.Ignore())
+                .ForMember(d => d.CreatedById, o => o.Ignore())
+                .ForMember(d => d.CreatedDate, o => o.Ignore());
             #endregion
 
             #region Loan
+            CreateMap<Loan, LoanDto>()
+                .ForMember(d => d.MonthlyPayment, o => o.MapFrom(s => s.MonthlyMayment))
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+                .ForMember(d => d.PendingAmount, o => o.MapFrom(s => s.TotalAmountToPay - s.AmountPaid))
+                .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.IsHighRisk, o => o.Ignore())
+                .ForMember(d => d.HasError, o => o.Ignore())
+                .ForMember(d => d.Errors, o => o.Ignore());
+
+            CreateMap<LoanViewModel, Loan>()
+                .ForMember(d => d.LoanNumber, o => o.Ignore())
+                .ForMember(d => d.AdminId, o => o.Ignore())
+                .ForMember(d => d.MonthlyMayment, o => o.Ignore())
+                .ForMember(d => d.TotalAmountToPay, o => o.Ignore())
+                .ForMember(d => d.Status, o => o.Ignore())
+                .ForMember(d => d.IsDeleted, o => o.Ignore())
+                .ForMember(d => d.CreatedById, o => o.Ignore())
+                .ForMember(d => d.CreatedDate, o => o.Ignore());
             #endregion
 
             #region AmortizationSchedule
+            CreateMap<LoanInstallment, LoanInstallmentDto>()
+                .ForMember(d => d.InstallmentNumber, o => o.Ignore());
             #endregion
 
             #region CreditCard
-            #endregion
+            CreateMap<CreditCard, CreditCardDto>()
+                .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
+                .ForMember(d => d.ExpirationDate, o => o.MapFrom(s => s.ExpirationDate.ToString("MM/yy")))
+                .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.CardTransactions, o => o.MapFrom(s => s.CardTransactions))
+                .ForMember(d => d.CvcPlain, o => o.Ignore())
+                .ForMember(d => d.HasError, o => o.Ignore())
+                .ForMember(d => d.Errors, o => o.Ignore());
 
-            #region CardConsumption
+            CreateMap<CreditCardViewModel, CreditCard>()
+                .ForMember(d => d.CardNumber, o => o.Ignore())
+                .ForMember(d => d.AdminId, o => o.Ignore())
+                .ForMember(d => d.CurrentDebit, o => o.Ignore())
+                .ForMember(d => d.ExpirationDate, o => o.Ignore())
+                .ForMember(d => d.CVC, o => o.Ignore())
+                .ForMember(d => d.Status, o => o.Ignore())
+                .ForMember(d => d.IsDeleted, o => o.Ignore())
+                .ForMember(d => d.CreatedById, o => o.Ignore())
+                .ForMember(d => d.CreatedDate, o => o.Ignore());
             #endregion
 
             #region Beneficiary

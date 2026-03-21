@@ -16,9 +16,12 @@ namespace ArtemisBanking.Core.Application.Dtos.Transaction
 
         // Properties
         public required decimal Amount { get; set; }
-        public MovementType? TransactionType { get; set; }
-        public required TransactionStatus Status { get; set; }
-        public required OperationType OperationType { get; set; }
+        public DateTime Date { get; set; }
+        public string? MovementType { get; set; }
+        public string? Status { get; set; } 
+        public string? OperationType { get; set; }
+        public string? Origin { get; set; }  
+        public string? Beneficiary { get; set; }
         public string? Description { get; set; }
 
         // Inherited

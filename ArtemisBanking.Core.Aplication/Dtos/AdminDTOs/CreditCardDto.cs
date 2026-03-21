@@ -1,4 +1,6 @@
-﻿namespace ArtemisBanking.Core.Aplication.Dtos.CreditCard
+﻿using ArtemisBanking.Core.Domain.Entities;
+
+namespace ArtemisBanking.Core.Aplication.Dtos.CreditCard
 {
     public class CreditCardDto
     {
@@ -14,8 +16,19 @@
         public decimal AvailableBalance => CreditLimit - CurrentDebit;
         public required string ExpirationDate { get; set; }
         public required string Status { get; set; }
+        public string? CvcPlain { get; set; }
+
+        public int CutDay { get; set; }
+        public DateTime? LastCutDate { get; set; }
+        public DateTime? PaymentDueDate { get; set; }
+        public decimal BalanceAtCut { get; set; }
+        public decimal MinimumPayment { get; set; }
+        public bool CutProcessed { get; set; }
+        public bool IsPaymentOverdue =>
+            PaymentDueDate.HasValue && DateTime.UtcNow > PaymentDueDate;
         public DateTime CreatedDate { get; set; }
         public bool HasError { get; set; }
         public List<string> Errors { get; set; } = [];
+        public ICollection<CreditCardTransaction>? CardTransactions { get; set; }
     }
 }
