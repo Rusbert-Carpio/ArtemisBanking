@@ -1,0 +1,128 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.SavingsAccountViewModel
+@{
+    ViewData["Title"] = "Agregar Fondos";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="SavingsAccount" asp-action="Index"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Agregar Fondos</h5>
+        <small class="text-muted">Agrega fondos adicionales a la cuenta</small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-piggy-bank" style="color:#c9a84c"></i>
+                Información de la Cuenta
+                <span class="badge ms-auto"
+                      style="background:@(Model.AccountType == "Primary" ? "#e8f0fe" : "#f1f5f9");
+                             color:@(Model.AccountType == "Primary" ? "#1a3d6e" : "#475569");
+                             font-weight:500;">
+                    @(Model.AccountType == "Primary" ? "Principal" : "Secundaria")
+                </span>
+            </div>
+            <div class="card-body p-4">
+
+                @if (!ViewData.ModelState.IsValid)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show"
+                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        {
+                            <div>@error.ErrorMessage</div>
+                        }
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <div class="row g-3 mb-4 p-3"
+                     style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Número de Cuenta
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847; font-family:monospace;">
+                            @Model.AccountNumber
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Cliente
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847;">
+                            @Model.CustomerFullName
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Balance Actual
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847;">
+                            RD$ @Model.Balance.ToString("N2")
+                        </p>
+                    </div>
+                    <div class="col-6">
+                        <p class="text-muted mb-1"
+                           style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                            Estado
+                        </p>
+                        <p class="fw-semibold mb-0" style="color:#0f2847;">
+                            @Model.Status
+                        </p>
+                    </div>
+                </div>
+
+                <form asp-area="Admin" asp-controller="SavingsAccount"
+                      asp-action="Edit" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <input type="hidden" asp-for="CustomerId" />
+                    <input type="hidden" asp-for="AccountType" />
+                    <input type="hidden" asp-for="Status" />
+
+                    <div class="mb-4">
+                        <label asp-for="AdditionalDeposit" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Monto a Agregar
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="border-radius:8px 0 0 8px; background:#f8fafc;
+                                         color:#64748b; font-size:0.85rem;">
+                                RD$
+                            </span>
+                            <input asp-for="AdditionalDeposit" class="form-control" type="number"
+                                   min="0.01" step="0.01" placeholder="0.00"
+                                   style="border-radius:0 8px 8px 0;" />
+                        </div>
+                        <span asp-validation-for="AdditionalDeposit" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2"
+                         style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Admin" asp-controller="SavingsAccount" asp-action="Index"
+                           class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check-lg me-1"></i> Agregar Fondos
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
