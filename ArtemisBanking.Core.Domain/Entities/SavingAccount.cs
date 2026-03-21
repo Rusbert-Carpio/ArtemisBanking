@@ -18,16 +18,18 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int Id { get; set; }
 
         // FK
-        public required int AccountId { get; set; }
-        public required string CustomerId { get; set; }                    // FK to AppUser (Role: Customer)
-        public required string AdminId { get; set; }                       // FK to AppUser (Role: Admin)
+        public int AccountId { get; set; }
+        public string? CustomerId { get; set; }                    // FK to AppUser (Role: Customer)
+        public string? AdminId { get; set; }                       // FK to AppUser (Role: Admin)
 
         // Properties
-        public required decimal Balance { get; set; }
-        public required bool IsActive { get; set; }
-        public required DateTime CreatedAt { get; set; }
-        public required SavingsAccountType AccountType { get; set; }     // Primary or Secundary
-        public required SavingsAccountStatus Status { get; set; }
+        public decimal Balance { get; set; }
+        public  bool IsActive { get; set; }
+        public DateTime CreatedAt { get; set; }
+        public SavingsAccountType? AccountType { get; set; }     // Primary or Secundary
+        public SavingsAccountStatus? Status { get; set; }
+        public decimal? BalanceAtCancellation { get; set; }
+        public DateTime? CancelledAt { get; set; }
 
         // Inherited
         public bool IsDeleted { get; set; }

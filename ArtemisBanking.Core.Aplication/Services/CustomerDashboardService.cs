@@ -119,7 +119,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Amount = t.Amount,
                     TransactionType = t.OperationType.ToString(),
                     Status = t.Status.ToString(),
-                    OriginAccount = t.OriginId.ToString() ?? "",
+                    OriginAccount = t.OperationType.ToString() ?? "",
                     DestinationAccount = t.DestinationAccountId.ToString() ?? ""
                 }).ToList();
         }

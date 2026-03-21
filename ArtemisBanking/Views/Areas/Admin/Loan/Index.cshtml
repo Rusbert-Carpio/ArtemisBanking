@@ -1,0 +1,150 @@
+﻿@model List<ArtemisBanking.Core.Aplication.Dtos.Loan.LoanDto>
+@{
+    ViewData["Title"] = "Préstamos";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#dcfce7; color:#166534;">
+        <i class="bi bi-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Préstamos</h5>
+        <small class="text-muted">Administra los préstamos de los clientes</small>
+    </div>
+    <a asp-area="Admin" asp-controller="Loan" asp-action="Create"
+       class="btn btn-sm d-flex align-items-center gap-2"
+       style="background:#0f2847; color:#fff; border-radius:8px; padding:8px 16px;">
+        <i class="bi bi-plus-lg"></i> Nuevo Préstamo
+    </a>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <button class="filter-btn active" data-filter="all"
+            onclick="filtrar(this, 'all')">
+        Todas
+        <span class="badge ms-1" style="background:#0f2847; color:#fff;"
+              id="count-all">@Model.Count</span>
+    </button>
+    <button class="filter-btn" data-filter="Active"
+            onclick="filtrar(this, 'Active')">
+        Activas
+        <span class="badge ms-1" style="background:#dcfce7; color:#166534;"
+              id="count-active">@Model.Count(a => a.Status == "Active")</span>
+    </button>
+    <button class="filter-btn" data-filter="Inactive"
+            onclick="filtrar(this, 'Completed')">
+        Completados
+        <span class="badge ms-1" style="background:#fef9ec; color:#854d0e;"
+              id="count-inactive">@Model.Count(a => a.Status == "Completed")</span>
+    </button>
+    <button class="filter-btn" data-filter="Cancelled"
+            onclick="filtrar(this, 'Cancelled')">
+        Canceladas
+        <span class="badge ms-1" style="background:#fee2e2; color:#991b1b;"
+              id="count-cancelled">@Model.Count(a => a.Status == "Cancelled")</span>
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                              text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">Número</th>
+                        <th>Cliente</th>
+                        <th>Capital</th>
+                        <th>Cuota Mensual</th>
+                        <th>Tasa</th>
+                        <th>Plazo</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No hay préstamos registrados
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var loan in Model)
+                        {
+                            <tr data-status="@loan.Status">
+                                <td class="ps-4 fw-semibold"
+                                    style="color:#0f2847; font-family:monospace;">
+                                    @loan.LoanNumber
+                                </td>
+                                <td class="text-muted">@loan.CustomerFullName</td>
+                                <td class="fw-semibold" style="color:#0f2847;">
+                                    RD$ @loan.Capital.ToString("N2")
+                                </td>
+                                <td class="text-muted">
+                                    RD$ @loan.MonthlyPayment.ToString("N2")
+                                </td>
+                                <td class="text-muted">@loan.InterestRate %</td>
+                                <td class="text-muted">@loan.TermInMonths meses</td>
+                                <td>
+                                    @if (loan.Status == "Active")
+                                    {
+                                        <span class="badge"
+                                              style="background:#dcfce7; color:#166534;">
+                                            Activo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge"
+                                              style="background:#f1f5f9; color:#475569;">
+                                            Completado
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Admin" asp-controller="Loan"
+                                       asp-action="Detail" asp-route-id="@loan.Id"
+                                       class="btn btn-sm btn-light me-1" title="Ver amortización">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </a>
+                                    @if (loan.Status == "Active")
+                                    {
+                                        <a asp-area="Admin" asp-controller="Loan"
+                                           asp-action="Pay" asp-route-id="@loan.Id"
+                                           class="btn btn-sm btn-light me-1" title="Registrar pago">
+                                            <i class="bi bi-cash-coin" style="color:#166534"></i>
+                                        </a>
+                                        <a asp-area="Admin" asp-controller="Loan"
+                                           asp-action="Edit" asp-route-id="@loan.Id"
+                                           class="btn btn-sm btn-light" title="Editar tasa">
+                                            <i class="bi bi-pencil" style="color:#0f2847"></i>
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

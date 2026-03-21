@@ -126,6 +126,7 @@ namespace ArtemisBanking.Areas.Controllers.Admin
             try
             {
                 await _userService.ChangeStatusAsync(id);
+                TempData["Success"] = "Estado actualizado exitosamente.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

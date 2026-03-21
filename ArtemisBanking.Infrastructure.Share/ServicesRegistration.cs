@@ -17,6 +17,11 @@ namespace ArtemisBanking.Infrastructure.Shared
             #region Services IOC
             services.AddScoped<IEmailService, EmailService>();
             #endregion
+
+            #region Jobs
+            services.AddHostedService<CreditCardCutJobServices>();
+            services.AddHostedService<LateInstallmentJobServices>();
+            #endregion
         }
     }
 }

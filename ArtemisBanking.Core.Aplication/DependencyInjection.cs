@@ -19,6 +19,11 @@ namespace ArtemisBanking.Core.Aplication
             services.AddScoped<IAccountTransactionService, AccountTransactionService>();
             #region Services IOC
             services.AddScoped<ISavingsAccountService, SavingsAccountService>();
+            services.AddScoped<IAccountTransactionService, AccountTransactionService>();
+            services.AddScoped<ITellerDashboardService, TellerDashboardService>();
+            services.AddScoped<ILoanService, LoanService>();
+            services.AddScoped<ICreditCardService, CreditCardService>();
+            services.AddScoped<IDashboardService, DashboardService>();
             #endregion
 
         }

@@ -2,7 +2,7 @@
 
 namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan
 {
-    public class PayInstallmentDto
+    public class PayLoanInstallmentDto
     {
         [Required]
         [StringLength(9, MinimumLength = 9)]
@@ -14,8 +14,5 @@ namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan
 
         [Required]
         public required decimal amount { get; set; }
-
-        public required string TellerId { get; set; }
-
     }
 }

@@ -24,10 +24,10 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int? CreditCardId { get; set; }                      
 
         // Properties
-        public required decimal Amount { get; set; }
+        public decimal Amount { get; set; }
         public MovementType? MovementType { get; set; }
-        public required TransactionStatus Status { get; set; } 
-        public required OperationType OperationType { get; set; }
+        public TransactionStatus? Status { get; set; } 
+        public OperationType? OperationType { get; set; }
         public string? Origin { get; set; }
         public string? Beneficiary {  get; set; }
         public string? Description { get; set; }
@@ -41,7 +41,7 @@ namespace ArtemisBanking.Core.Domain.Entities
         [ForeignKey("DestinationAccountId")]
         public SavingAccount? DestinationAccount { get; set; }
 
-        [ForeignKey("OriginAccountId")]
+        [ForeignKey("OriginId ")]
         public SavingAccount? OriginAccount { get; set; }
 
         [ForeignKey("BankLoanId")]

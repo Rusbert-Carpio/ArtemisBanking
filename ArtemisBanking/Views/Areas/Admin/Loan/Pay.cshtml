@@ -1,0 +1,360 @@
+﻿@model ArtemisBanking.Core.Aplication.Dtos.Loan.LoanDto
+@{
+    ViewData["Title"] = "Registrar Pago";
+    var installments = ViewBag.Installments as
+        List<ArtemisBanking.Core.Aplication.Dtos.Loan.LoanInstallmentDto> ?? new();
+    var next = ViewBag.NextInstallment as
+        ArtemisBanking.Core.Aplication.Dtos.Loan.LoanInstallmentDto;
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="Loan"
+       asp-action="Detail" asp-route-id="@Model.Id"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Registrar Pago</h5>
+        <small class="text-muted">Préstamo @Model.LoanNumber — @Model.CustomerFullName</small>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <div class="col-lg-5">
+
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-cash-stack" style="color:#c9a84c"></i>
+                Resumen del Préstamo
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Total a Pagar
+                            </td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @Model.TotalAmountToPay.ToString("N2")
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Total Pagado
+                            </td>
+                            <td class="fw-semibold" style="color:#166534;">
+                                RD$ @Model.AmountPaid.ToString("N2")
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Pendiente
+                            </td>
+                            <td class="fw-semibold" style="color:#991b1b;">
+                                RD$ @Model.PendingAmount.ToString("N2")
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Cuota Mensual
+                            </td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @Model.MonthlyPayment.ToString("N2")
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                @{
+                    var progress = Model.TotalAmountToPay > 0
+                        ? (int)((Model.AmountPaid / Model.TotalAmountToPay) * 100)
+                        : 0;
+                }
+                <div class="px-4 pb-4 pt-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="text-muted">Progreso de pago</small>
+                        <small class="fw-semibold" style="color:#0f2847;">@progress%</small>
+                    </div>
+                    <div class="progress" style="height:8px; border-radius:8px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width:@progress%; background:#c9a84c; border-radius:8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (next != null)
+        {
+            <div class="card mb-4">
+                <div class="card-header d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar-check" style="color:#c9a84c"></i>
+                    Próxima Cuota
+                    @if (next.IsLate)
+                    {
+                        <span class="badge ms-auto"
+                              style="background:#fee2e2; color:#991b1b;">
+                            Atrasada
+                        </span>
+                    }
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <p class="text-muted mb-1"
+                               style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                                Cuota N°
+                            </p>
+                            <p class="fw-semibold mb-0" style="color:#0f2847;">
+                                @next.InstallmentNumber
+                            </p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1"
+                               style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                                Vencimiento
+                            </p>
+                            <p class="fw-semibold mb-0"
+                               style="color:@(next.IsLate ? "#991b1b" : "#0f2847");">
+                                @next.DueDate.ToString("dd/MM/yyyy")
+                            </p>
+                        </div>
+                        <div class="col-6">
+                            <p class="text-muted mb-1"
+                               style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                                Monto Cuota
+                            </p>
+                            <p class="fw-semibold mb-0" style="color:#0f2847;">
+                                RD$ @next.PaymentAmount.ToString("N2")
+                            </p>
+                        </div>
+                        @if (next.IsLate)
+                        {
+                            <div class="col-6">
+                                <p class="text-muted mb-1"
+                                   style="font-size:0.72rem; text-transform:uppercase; letter-spacing:.5px;">
+                                    Mora (3%)
+                                </p>
+                                <p class="fw-semibold mb-0" style="color:#991b1b;">
+                                    RD$ @((next.PaymentAmount * 0.03m).ToString("N2"))
+                                </p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-wallet2" style="color:#c9a84c"></i>
+                Ingresar Pago
+            </div>
+            <div class="card-body p-4">
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show"
+                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-area="Admin" asp-controller="Loan"
+                      asp-action="Pay" asp-route-id="@Model.Id"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Monto a Pagar
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="border-radius:8px 0 0 8px; background:#f8fafc;
+                                         color:#64748b; font-size:0.85rem;">
+                                RD$
+                            </span>
+                            <input name="paymentAmount" class="form-control" type="number"
+                                   min="0.01" step="0.01" placeholder="0.00"
+                                   id="paymentAmount"
+                                   style="border-radius:0 8px 8px 0;"
+                                   oninput="calcularResultado(this.value)" />
+                        </div>
+                        <small class="text-muted">
+                            Puede pagar más de una cuota a la vez. El sobrante
+                            se aplica a la siguiente cuota.
+                        </small>
+                    </div>
+
+                    <div id="resultSection" class="mb-4 p-3" style="display:none;
+                         background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                        <p class="fw-semibold mb-2"
+                           style="color:#0f2847; font-size:0.82rem;
+                                  text-transform:uppercase; letter-spacing:.5px;">
+                            Resultado del Pago
+                        </p>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <p class="text-muted mb-0" style="font-size:0.8rem;">
+                                    Cuotas a cubrir
+                                </p>
+                                <p class="fw-semibold mb-0" style="color:#0f2847;"
+                                   id="cuotasCubrir">—</p>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-0" style="font-size:0.8rem;">
+                                    Pendiente tras pago
+                                </p>
+                                <p class="fw-semibold mb-0" style="color:#991b1b;"
+                                   id="pendienteTras">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2"
+                         style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Admin" asp-controller="Loan"
+                           asp-action="Detail" asp-route-id="@Model.Id"
+                           class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check-lg me-1"></i> Registrar Pago
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-table" style="color:#c9a84c"></i>
+                Estado de Cuotas
+                <span class="badge ms-1" style="background:#0f2847; color:#fff;">
+                    @installments.Count(i => i.IsPaid) / @installments.Count pagadas
+                </span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 align-middle">
+                        <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            <tr>
+                                <th class="ps-4">N°</th>
+                                <th>Vencimiento</th>
+                                <th>Cuota</th>
+                                <th>Capital</th>
+                                <th>Interés</th>
+                                <th>Saldo</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var inst in installments)
+                            {
+                                <tr style="@(inst.IsLate && !inst.IsPaid ? "background:#fff7ed;" :
+                                             inst.IsPaid ? "background:#f0fdf4;" : "")">
+                                    <td class="ps-4 text-muted">
+                                        @inst.InstallmentNumber
+                                    </td>
+                                    <td class="text-muted"
+                                        style="color:@(inst.IsLate && !inst.IsPaid ? "#991b1b" : "")">
+                                        @inst.DueDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                    <td class="fw-semibold" style="color:#0f2847;">
+                                        RD$ @inst.PaymentAmount.ToString("N2")
+                                    </td>
+                                    <td class="text-muted">
+                                        RD$ @inst.PrincipalPaid.ToString("N2")
+                                    </td>
+                                    <td class="text-muted">
+                                        RD$ @inst.InterestPaid.ToString("N2")
+                                    </td>
+                                    <td class="text-muted">
+                                        RD$ @inst.BalanceAfter.ToString("N2")
+                                    </td>
+                                    <td>
+                                        @if (inst.IsPaid)
+                                        {
+                                            <span class="badge"
+                                                  style="background:#dcfce7; color:#166534;">
+                                                Pagada
+                                            </span>
+                                        }
+                                        else if (inst.IsLate)
+                                        {
+                                            <span class="badge"
+                                                  style="background:#fee2e2; color:#991b1b;">
+                                                Atrasada
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge"
+                                                  style="background:#f1f5f9; color:#475569;">
+                                                Pendiente
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    const cuotas = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+        installments.Where(i => !i.IsPaid).Select(i => new {
+            i.InstallmentNumber,
+            i.PaymentAmount,
+            i.IsLate
+        })));
+
+    const pendienteTotal = @Model.PendingAmount;
+
+    function calcularResultado(valor) {
+        const monto = parseFloat(valor) || 0;
+
+        if (monto <= 0) {
+            document.getElementById('resultSection').style.display = 'none';
+            return;
+        }
+
+        let restante = monto;
+        let cuotasCubiertas = 0;
+
+        for (const c of cuotas) {
+            const mora = c.IsLate ? c.PaymentAmount * 0.03 : 0;
+            const total = c.PaymentAmount + mora;
+            if (restante >= total) {
+                restante -= total;
+                cuotasCubiertas++;
+            } else {
+                break;
+            }
+        }
+
+        const pendienteTras = Math.max(0, pendienteTotal - monto);
+
+        document.getElementById('cuotasCubrir').textContent =
+            cuotasCubiertas + ' cuota(s)';
+        document.getElementById('pendienteTras').textContent =
+            'RD$ ' + pendienteTras.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        document.getElementById('resultSection').style.display = 'block';
+    }
+</script>
+}
