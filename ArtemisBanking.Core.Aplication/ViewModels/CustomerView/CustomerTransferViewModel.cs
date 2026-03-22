@@ -7,7 +7,7 @@ namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
     {
         [Required(ErrorMessage = "Debes seleccionar una cuenta origen.")]
         [Display(Name = "Cuenta origen")]
-        public string OriginAccountNumber { get; set; } = string.Empty;
+        public string? OriginAccountNumber { get; set; }
 
         [Required(ErrorMessage = "Debes seleccionar un beneficiario.")]
         [Display(Name = "Beneficiario")]
@@ -18,10 +18,10 @@ namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
         [Display(Name = "Monto")]
         public decimal Amount { get; set; }
 
-        public string DestinationAccountNumber { get; set; } = string.Empty;
-        public string BeneficiaryName { get; set; } = string.Empty;
+        public string? DestinationAccountNumber { get; set; }
+        public string? BeneficiaryName { get; set; }
 
-        public List<SelectListItem> OriginAccounts { get; set; } = new();
-        public List<SelectListItem> Beneficiaries { get; set; } = new();
+        public List<SelectListItem>? OriginAccounts { get; set; }
+        public List<SelectListItem>? Beneficiaries { get; set; }
     }
 }
