@@ -34,12 +34,8 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Avance de Efectivo";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
-
             var vm = new CustomerCashAdvanceViewModel();
-            await LoadDropdowns(vm, loggedUser.Id);
+            await LoadDropdowns(vm);
 
             return View(CreateView, vm);
         }
@@ -56,7 +52,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
 
             if (!ModelState.IsValid)
             {
-                await LoadDropdowns(vm, loggedUser.Id);
+                await LoadDropdowns(vm);
                 return View(CreateView, vm);
             }
 
@@ -75,7 +71,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 foreach (var message in validation.Messages)
                     ModelState.AddModelError(string.Empty, message);
 
-                await LoadDropdowns(vm, loggedUser.Id);
+                await LoadDropdowns(vm);
                 return View(CreateView, vm);
             }
 
@@ -132,9 +128,9 @@ namespace ArtemisBanking.Areas.Controllers.Customer
             return RedirectToAction(nameof(Create));
         }
 
-        private async Task LoadDropdowns(CustomerCashAdvanceViewModel vm, string customerId)
+        private async Task LoadDropdowns(CustomerCashAdvanceViewModel vm)
         {
-            var dashboard = await _customerDashboardService.GetDashboardAsync(customerId);
+            var dashboard = await _customerDashboardService.GetDashboardAsync();
 
             vm.CreditCards = dashboard.CreditCards
                 .Select(c => new SelectListItem

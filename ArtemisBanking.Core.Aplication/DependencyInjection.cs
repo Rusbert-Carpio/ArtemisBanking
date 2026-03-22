@@ -13,7 +13,10 @@ namespace ArtemisBanking.Core.Aplication
         public static void AddApplicationLayerIoc(this IServiceCollection services)
         {
             services.AddAutoMapper(cfg => { }, typeof(GeneralProfile).Assembly);
-
+            services.AddScoped<ICustomerDashboardService, CustomerDashboardService>();
+            services.AddScoped<IBeneficiaryService, BeneficiaryService>();
+            services.AddScoped<ISavingsAccountService, SavingsAccountService>();
+            services.AddScoped<IAccountTransactionService, AccountTransactionService>();
             #region Services IOC
             services.AddScoped<ISavingsAccountService, SavingsAccountService>();
             services.AddScoped<IAccountTransactionService, AccountTransactionService>();

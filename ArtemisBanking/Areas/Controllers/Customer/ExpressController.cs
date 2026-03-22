@@ -39,7 +39,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return RedirectToAction("Logout", "Login", new { area = "" });
 
             var vm = new CustomerExpressTransferViewModel();
-            await LoadDropdowns(vm, loggedUser.Id);
+            await LoadDropdowns(vm);
 
             return View(CreateView, vm);
         }
@@ -56,7 +56,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
 
             if (!ModelState.IsValid)
             {
-                await LoadDropdowns(vm, loggedUser.Id);
+                await LoadDropdowns(vm);
                 return View(CreateView, vm);
             }
 
@@ -75,7 +75,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 foreach (var message in validation.Messages)
                     ModelState.AddModelError(string.Empty, message);
 
-                await LoadDropdowns(vm, loggedUser.Id);
+                await LoadDropdowns(vm);
                 return View(CreateView, vm);
             }
 
@@ -130,9 +130,9 @@ namespace ArtemisBanking.Areas.Controllers.Customer
             return RedirectToAction(nameof(Create));
         }
 
-        private async Task LoadDropdowns(CustomerExpressTransferViewModel vm, string customerId)
+        private async Task LoadDropdowns(CustomerExpressTransferViewModel vm)
         {
-            var dashboard = await _customerDashboardService.GetDashboardAsync(customerId);
+            var dashboard = await _customerDashboardService.GetDashboardAsync();
 
             vm.OriginAccounts = dashboard.SavingAccounts
                 .Where(a => a.IsActive)
