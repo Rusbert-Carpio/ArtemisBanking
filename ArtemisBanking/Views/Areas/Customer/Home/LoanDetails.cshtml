@@ -1,0 +1,115 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerLoanDetailViewModel
+
+@{
+    ViewData["Title"] = "Detalle de Préstamo";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Detalle de Préstamo</h5>
+        <small class="text-muted">Consulta la información general y las cuotas del préstamo</small>
+    </div>
+    <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-sm btn-light">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">No. Préstamo</small>
+                <h5 class="fw-bold mb-0" style="color:#0f2847">@Model.Loan.LoanNumber</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Capital</small>
+                <h5 class="fw-bold mb-0" style="color:#0f2847">@Model.Loan.Capital.ToString("C")</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Cuota mensual</small>
+                <h5 class="fw-bold mb-0" style="color:#0f2847">@Model.Loan.MonthlyPayment.ToString("C")</h5>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Pendiente</small>
+                <h5 class="fw-bold mb-0" style="color:#0f2847">@Model.Loan.PendingAmount.ToString("C")</h5>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Cronograma de cuotas</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">Fecha de pago</th>
+                        <th>Cuota</th>
+                        <th>Capital</th>
+                        <th>Interés</th>
+                        <th>Balance restante</th>
+                        <th>Estado</th>
+                        <th>Atraso</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Installments == null || !Model.Installments.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No hay cuotas registradas para este préstamo
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Installments)
+                        {
+                            <tr>
+                                <td class="ps-4 text-muted">@item.DueDate.ToString("dd/MM/yyyy")</td>
+                                <td class="text-muted">@item.PaymentAmount.ToString("C")</td>
+                                <td class="text-muted">@item.PrincipalPaid.ToString("C")</td>
+                                <td class="text-muted">@item.InterestPaid.ToString("C")</td>
+                                <td class="text-muted">@item.BalanceAfter.ToString("C")</td>
+                                <td>
+                                    @if (item.IsPaid)
+                                    {
+                                        <span class="badge" style="background:#dcfce7; color:#166534;">Pagada</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge" style="background:#fee2e2; color:#991b1b;">Pendiente</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (item.IsLate)
+                                    {
+                                        <span class="badge" style="background:#fee2e2; color:#991b1b;">Sí</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge" style="background:#dcfce7; color:#166534;">No</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

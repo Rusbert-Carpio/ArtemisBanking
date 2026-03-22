@@ -1,5 +1,235 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerDashboardViewModel
+
 @{
+    ViewData["Title"] = "Mis Productos";
 }
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Resumen de Productos</h5>
+        <small class="text-muted">Consulta tus cuentas, préstamos y tarjetas activas</small>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Cuentas de ahorro</small>
+                <h3 class="fw-bold mb-0" style="color:#0f2847">@((Model.SavingAccounts?.Count ?? 0))</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Préstamos activos</small>
+                <h3 class="fw-bold mb-0" style="color:#0f2847">@((Model.Loans?.Count ?? 0))</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <small class="text-muted d-block mb-1">Tarjetas de crédito</small>
+                <h3 class="fw-bold mb-0" style="color:#0f2847">@((Model.CreditCards?.Count ?? 0))</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Cuentas de ahorro</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">No. Cuenta</th>
+                        <th>Tipo</th>
+                        <th>Balance</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.SavingAccounts == null || !Model.SavingAccounts.Any())
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No tienes cuentas de ahorro registradas
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var account in Model.SavingAccounts)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color:#0f2847">@account.AccountId</td>
+                                <td class="text-muted">@account.AccountType</td>
+                                <td class="text-muted">@account.Balance.ToString("C")</td>
+                                <td>
+                                    @if (account.IsActive)
+                                    {
+                                        <span class="badge" style="background:#dcfce7; color:#166534;">
+                                            <i class="bi bi-check-circle me-1"></i>Activa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge" style="background:#fee2e2; color:#991b1b;">
+                                            <i class="bi bi-x-circle me-1"></i>Inactiva
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Customer"
+                                       asp-controller="Home"
+                                       asp-action="AccountDetails"
+                                       asp-route-id="@account.Id"
+                                       class="btn btn-sm btn-light"
+                                       title="Ver detalle">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Préstamos</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">No. Préstamo</th>
+                        <th>Capital</th>
+                        <th>Cuota mensual</th>
+                        <th>Monto pendiente</th>
+                        <th>Estado</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Loans == null || !Model.Loans.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No tienes préstamos registrados
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var loan in Model.Loans)
+                        {
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color:#0f2847">@loan.LoanNumber</td>
+                                <td class="text-muted">@loan.Capital.ToString("C")</td>
+                                <td class="text-muted">@loan.MonthlyPayment.ToString("C")</td>
+                                <td class="text-muted">@loan.PendingAmount.ToString("C")</td>
+                                <td>
+                                    @if (loan.IsOverdue)
+                                    {
+                                        <span class="badge" style="background:#fee2e2; color:#991b1b;">
+                                            <i class="bi bi-exclamation-circle me-1"></i>En atraso
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge" style="background:#dcfce7; color:#166534;">
+                                            <i class="bi bi-check-circle me-1"></i>Al día
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Customer"
+                                       asp-controller="Home"
+                                       asp-action="LoanDetails"
+                                       asp-route-id="@loan.Id"
+                                       class="btn btn-sm btn-light"
+                                       title="Ver detalle">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Tarjetas de crédito</span>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b; text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">No. Tarjeta</th>
+                        <th>Límite</th>
+                        <th>Deuda actual</th>
+                        <th>Disponible</th>
+                        <th>Vencimiento</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.CreditCards == null || !Model.CreditCards.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No tienes tarjetas registradas
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var card in Model.CreditCards)
+                        {
+                            var available = card.CreditLimit - card.CurrentDebit;
+
+                            <tr>
+                                <td class="ps-4 fw-semibold" style="color:#0f2847">@card.CardNumber</td>
+                                <td class="text-muted">@card.CreditLimit.ToString("C")</td>
+                                <td class="text-muted">@card.CurrentDebit.ToString("C")</td>
+                                <td class="text-muted">@available.ToString("C")</td>
+                                <td class="text-muted">@card.ExpirationDate.ToString("dd/MM/yyyy")</td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Customer"
+                                       asp-controller="Home"
+                                       asp-action="CreditCardDetails"
+                                       asp-route-id="@card.Id"
+                                       class="btn btn-sm btn-light"
+                                       title="Ver detalle">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
