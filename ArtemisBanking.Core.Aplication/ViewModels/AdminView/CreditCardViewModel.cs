@@ -14,11 +14,15 @@ namespace ArtemisBanking.Core.Aplication.ViewModels
         public decimal AvailableBalance { get; set; }
 
         [Required(ErrorMessage = "El cliente es requerido.")]
-        public required string CustomerId { get; set; }
+        public string? CustomerId { get; set; }
 
         [Required(ErrorMessage = "El límite de crédito es requerido.")]
         [Range(1, double.MaxValue, ErrorMessage = "El límite debe ser mayor a 0.")]
         public decimal CreditLimit { get; set; }
+
+        [Required(ErrorMessage = "El día de corte es requerido.")]
+        [Range(1, 28, ErrorMessage = "El día debe estar entre 1 y 28.")]
+        public int CutDay { get; set; }
 
         public bool HasError { get; set; }
         public List<string> Errors { get; set; } = [];

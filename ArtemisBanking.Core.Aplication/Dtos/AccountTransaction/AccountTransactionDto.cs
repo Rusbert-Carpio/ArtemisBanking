@@ -1,7 +1,10 @@
-﻿using ArtemisBanking.Core.Domain.Common.Enum;
+﻿using ArtemisBanking.Core.Aplication.Dtos.Loan;
+using ArtemisBanking.Core.Aplication.Dtos.SavingsAccount;
+using ArtemisBanking.Core.Domain.Common.Enum;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
+using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ArtemisBanking.Core.Application.Dtos.Transaction
+namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction
 {
     public class AccountTransactionDto : IDefaultEntity
     {
@@ -16,9 +19,12 @@ namespace ArtemisBanking.Core.Application.Dtos.Transaction
 
         // Properties
         public required decimal Amount { get; set; }
-        public MovementType? TransactionType { get; set; }
-        public required TransactionStatus Status { get; set; }
-        public required OperationType OperationType { get; set; }
+        public DateTime Date { get; set; }
+        public string? MovementType { get; set; }
+        public string? Status { get; set; } 
+        public string? OperationType { get; set; }
+        public string? Origin { get; set; }  
+        public string? Beneficiary { get; set; }
         public string? Description { get; set; }
 
         // Inherited
@@ -27,13 +33,13 @@ namespace ArtemisBanking.Core.Application.Dtos.Transaction
         public DateTime CreatedDate { get; set; }
 
         // Navigation Properties
-        //[ForeignKey("DestinationAccountId")]
-        //public SavingAccountDto? DestinationAccount { get; set; }
+        [ForeignKey("DestinationAccountId")]
+        public SavingsAccountDto? DestinationAccount { get; set; }
 
-        //[ForeignKey("OriginAccountId")]
-        //public SavingAccountDto? OriginAccount { get; set; }
+        [ForeignKey("OriginAccountId")]
+        public SavingsAccountDto? OriginAccount { get; set; }
 
-        //[ForeignKey("BankLoanId")]
-        //public LoanDto? Loan { get; set; }
+        [ForeignKey("BankLoanId")]
+        public LoanDto? Loan { get; set; }
     }
 }

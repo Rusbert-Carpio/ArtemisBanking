@@ -1,0 +1,261 @@
+﻿@model ArtemisBanking.Core.Aplication.Dtos.CreditCard.CreditCardDto
+@{
+    ViewData["Title"] = "Registrar Pago";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="CreditCard"
+       asp-action="Detail" asp-route-id="@Model.Id"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Registrar Pago</h5>
+        <small class="text-muted">
+            **** **** **** @Model.LastFourDigits — @Model.CustomerFullName
+        </small>
+    </div>
+</div>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-lg-5">
+
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-credit-card" style="color:#c9a84c"></i>
+                Resumen de la Tarjeta
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Límite de Crédito
+                            </td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @Model.CreditLimit.ToString("N2")
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Deuda Actual
+                            </td>
+                            <td class="fw-semibold" style="color:#991b1b;">
+                                RD$ @Model.CurrentDebit.ToString("N2")
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                Disponible
+                            </td>
+                            <td class="fw-semibold" style="color:#166534;">
+                                RD$ @Model.AvailableBalance.ToString("N2")
+                            </td>
+                        </tr>
+                        @if (Model.CutProcessed)
+                        {
+                            <tr>
+                                <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                    Saldo al Corte
+                                </td>
+                                <td class="fw-semibold" style="color:#0f2847;">
+                                    RD$ @Model.BalanceAtCut.ToString("N2")
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                    Pago Mínimo
+                                </td>
+                                <td class="fw-semibold" style="color:#854d0e;">
+                                    RD$ @Model.MinimumPayment.ToString("N2")
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="ps-4 text-muted" style="font-size:0.85rem;">
+                                    Fecha Límite
+                                </td>
+                                <td class="fw-semibold"
+                                    style="color:@(Model.IsPaymentOverdue ? "#991b1b" : "#0f2847");">
+                                    @Model.PaymentDueDate?.ToString("dd/MM/yyyy")
+                                    @if (Model.IsPaymentOverdue)
+                                    {
+                                        <span class="badge ms-1"
+                                              style="background:#fee2e2; color:#991b1b; font-size:0.7rem;">
+                                            Vencida
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                @{
+                    var usage = Model.CreditLimit > 0
+                    ? (int)((Model.CurrentDebit / Model.CreditLimit) * 100)
+                    : 0;
+                    var barColor = usage >= 90 ? "#991b1b" : usage >= 70 ? "#854d0e" : "#c9a84c";
+                }
+                <div class="px-4 pb-4 pt-2">
+                    <div class="d-flex justify-content-between mb-1">
+                        <small class="text-muted">Uso del crédito</small>
+                        <small class="fw-semibold" style="color:@barColor;">@usage%</small>
+                    </div>
+                    <div class="progress" style="height:8px; border-radius:8px;">
+                        <div class="progress-bar" role="progressbar"
+                             style="width:@usage%; background:@barColor; border-radius:8px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-wallet2" style="color:#c9a84c"></i>
+                Ingresar Pago
+            </div>
+            <div class="card-body p-4">
+
+                @if (TempData["Error"] != null)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show"
+                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                }
+
+                <form asp-area="Admin" asp-controller="CreditCard"
+                      asp-action="Pay" asp-route-id="@Model.Id"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem;
+                                      text-transform:uppercase; letter-spacing:.5px;">
+                            Monto a Pagar
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text"
+                                  style="border-radius:8px 0 0 8px; background:#f8fafc;
+                                         color:#64748b; font-size:0.85rem;">
+                                RD$
+                            </span>
+                            <input name="amount" id="amount" class="form-control"
+                                   type="number" min="0.01"
+                                   max="@Model.CurrentDebit"
+                                   step="0.01" placeholder="0.00"
+                                   style="border-radius:0 8px 8px 0;"
+                                   oninput="calcularResultado(this.value)" />
+                        </div>
+                        <small class="text-muted">
+                            Máximo: RD$ @Model.CurrentDebit.ToString("N2")
+                        </small>
+                    </div>
+
+                    @if (Model.CutProcessed && Model.MinimumPayment > 0)
+                    {
+                        <div class="d-flex gap-2 mb-4 flex-wrap">
+                            <button type="button" class="btn btn-sm btn-light"
+                                    style="border-radius:8px; font-size:0.8rem;"
+                                    onclick="setAmount(@Model.MinimumPayment)">
+                                Pago mínimo
+                                <span class="fw-semibold ms-1">
+                                    RD$ @Model.MinimumPayment.ToString("N2")
+                                </span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light"
+                                    style="border-radius:8px; font-size:0.8rem;"
+                                    onclick="setAmount(@Model.BalanceAtCut)">
+                                Saldo al corte
+                                <span class="fw-semibold ms-1">
+                                    RD$ @Model.BalanceAtCut.ToString("N2")
+                                </span>
+                            </button>
+                            <button type="button" class="btn btn-sm btn-light"
+                                    style="border-radius:8px; font-size:0.8rem;"
+                                    onclick="setAmount(@Model.CurrentDebit)">
+                                Saldo total
+                                <span class="fw-semibold ms-1">
+                                    RD$ @Model.CurrentDebit.ToString("N2")
+                                </span>
+                            </button>
+                        </div>
+                    }
+
+                    <div id="resultSection" class="mb-4 p-3" style="display:none;
+                         background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
+                        <p class="fw-semibold mb-2"
+                           style="color:#0f2847; font-size:0.82rem;
+                                  text-transform:uppercase; letter-spacing:.5px;">
+                            Resultado del Pago
+                        </p>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <p class="text-muted mb-0" style="font-size:0.8rem;">
+                                    Deuda tras el pago
+                                </p>
+                                <p class="fw-semibold mb-0" style="color:#991b1b;"
+                                   id="deudaTras">—</p>
+                            </div>
+                            <div class="col-6">
+                                <p class="text-muted mb-0" style="font-size:0.8rem;">
+                                    Disponible tras el pago
+                                </p>
+                                <p class="fw-semibold mb-0" style="color:#166534;"
+                                   id="disponibleTras">—</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-2"
+                         style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Admin" asp-controller="CreditCard"
+                           asp-action="Detail" asp-route-id="@Model.Id"
+                           class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check-lg me-1"></i> Registrar Pago
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const deudaActual   = @Model.CurrentDebit;
+        const limiteCredito = @Model.CreditLimit;
+
+        function calcularResultado(valor) {
+            const monto = parseFloat(valor) || 0;
+
+            if (monto <= 0) {
+                document.getElementById('resultSection').style.display = 'none';
+                return;
+            }
+
+            const deudaTras      = Math.max(0, deudaActual - monto);
+            const disponibleTras = limiteCredito - deudaTras;
+
+            document.getElementById('deudaTras').textContent =
+                'RD$ ' + deudaTras.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('disponibleTras').textContent =
+                'RD$ ' + disponibleTras.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        function setAmount(value) {
+            const input = document.getElementById('amount');
+            input.value = value.toFixed(2);
+            calcularResultado(value);
+        }
+    </script>
+}

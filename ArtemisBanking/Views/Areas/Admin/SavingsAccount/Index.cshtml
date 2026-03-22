@@ -1,0 +1,196 @@
+﻿@model List<ArtemisBanking.Core.Aplication.Dtos.SavingsAccount.SavingsAccountDto>
+@{
+    ViewData["Title"] = "Cuentas de Ahorro";
+}
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#dcfce7; color:#166534;">
+        <i class="bi bi-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Cuentas de Ahorro</h5>
+        <small class="text-muted">Administra las cuentas de ahorro de los clientes</small>
+    </div>
+    <a asp-area="Admin" asp-controller="SavingsAccount" asp-action="Create"
+       class="btn btn-sm d-flex align-items-center gap-2"
+       style="background:#0f2847; color:#fff; border-radius:8px; padding:8px 16px;">
+        <i class="bi bi-plus-lg"></i> Nueva Cuenta
+    </a>
+</div>
+
+<div class="d-flex gap-2 mb-3">
+    <button class="filter-btn active" data-filter="all"
+            onclick="filtrar(this, 'all')">
+        Todas
+        <span class="badge ms-1" style="background:#0f2847; color:#fff;"
+              id="count-all">@Model.Count</span>
+    </button>
+    <button class="filter-btn" data-filter="Active"
+            onclick="filtrar(this, 'Active')">
+        Activas
+        <span class="badge ms-1" style="background:#dcfce7; color:#166534;"
+              id="count-active">@Model.Count(a => a.Status == "Active")</span>
+    </button>
+    <button class="filter-btn" data-filter="Inactive"
+            onclick="filtrar(this, 'Inactive')">
+        Inactivas
+        <span class="badge ms-1" style="background:#fef9ec; color:#854d0e;"
+              id="count-inactive">@Model.Count(a => a.Status == "Inactive")</span>
+    </button>
+    <button class="filter-btn" data-filter="Cancelled"
+            onclick="filtrar(this, 'Cancelled')">
+        Canceladas
+        <span class="badge ms-1" style="background:#fee2e2; color:#991b1b;"
+              id="count-cancelled">@Model.Count(a => a.Status == "Cancelled")</span>
+    </button>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                              text-transform:uppercase; letter-spacing:.5px;">
+                    <tr>
+                        <th class="ps-4">Número de Cuenta</th>
+                        <th>Cliente</th>
+                        <th>Tipo</th>
+                        <th>Balance</th>
+                        <th>Estado</th>
+                        <th>Creada el</th>
+                        <th class="text-end pe-4">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                No hay cuentas de ahorro registradas
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var account in Model)
+                        {
+                            <tr data-status="@account.Status">
+                                <td class="ps-4 fw-semibold" style="color:#0f2847; font-family:monospace;">
+                                    @account.AccountNumber
+                                </td>
+                                <td class="text-muted">@account.CustomerFullName</td>
+                                <td>
+                                    @if (account.AccountType == "Primary")
+                                    {
+                                        <span class="badge"
+                                              style="background:#e8f0fe; color:#1a3d6e; font-weight:500;">
+                                            Principal
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge"
+                                              style="background:#f1f5f9; color:#475569; font-weight:500;">
+                                            Secundaria
+                                        </span>
+                                    }
+                                </td>
+                                <td class="fw-semibold" style="color:#0f2847;">
+                                    RD$ @account.Balance.ToString("N2")
+                                </td>
+                                <td>
+                                    @if (account.Status == "Active")
+                                    {
+                                        <span class="badge"
+                                              style="background:#dcfce7; color:#166534;">
+                                            Activa
+                                        </span>
+                                    }
+                                    else if (account.Status == "Inactive")
+                                    {
+                                        <span class="badge"
+                                              style="background:#fef9ec; color:#854d0e;">
+                                            Inactiva
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge"
+                                              style="background:#fee2e2; color:#991b1b;">
+                                            Cancelada
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-muted" style="font-size:0.85rem;">
+                                    @account.CreatedDate.ToString("dd/MM/yyyy")
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-area="Admin" asp-controller="SavingsAccount"
+                                       asp-action="Detail" asp-route-id="@account.Id"
+                                       class="btn btn-sm btn-light me-1" title="Ver detalle">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </a>
+
+                                    @if (account.Status == "Active")
+                                    {
+                                        <a asp-area="Admin" asp-controller="SavingsAccount"
+                                           asp-action="Edit" asp-route-id="@account.Id"
+                                           class="btn btn-sm btn-light me-1" title="Agregar fondos">
+                                            <i class="bi bi-pencil" style="color:#0f2847"></i>
+                                        </a>
+                                    }
+
+                                    @if (account.Status != "Cancelled")
+                                    {
+                                        <form asp-area="Admin" asp-controller="SavingsAccount"
+                                              asp-action="ChangeStatus" asp-route-id="@account.Id"
+                                              method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-light me-1"
+                                                    title="@(account.Status == "Active" ? "Desactivar" : "Activar")">
+                                                <i class="bi @(account.Status == "Active" ? "bi-toggle-on" : "bi-toggle-off")"
+                                                   style="color:@(account.Status == "Active" ? "#166534" : "#991b1b")"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+                                    @if (account.AccountType == "Secondary" && account.Status != "Cancelled")
+                                    {
+                                        <form asp-area="Admin" asp-controller="SavingsAccount"
+                                              asp-action="Cancel" asp-route-id="@account.Id"
+                                              method="post" class="d-inline"
+                                              onsubmit="return confirm('¿Cancelar esta cuenta? El saldo se transferirá a la cuenta principal.')">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-light" title="Cancelar cuenta">
+                                                <i class="bi bi-x-circle" style="color:#991b1b"></i>
+                                            </button>
+                                        </form>
+                                    }
+
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+

@@ -1,5 +1,194 @@
-﻿@*
-    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
-*@
+﻿@model ArtemisBanking.Core.Aplication.Dtos.Dashboard.DashboardDto
 @{
+    ViewData["Title"] = "Dashboard";
 }
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="mb-4">
+    <h5 class="fw-bold mb-0" style="color:#0f2847">Dashboard</h5>
+    <small class="text-muted">Resumen general del sistema</small>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+        {
+            { "Icon", "bi-people" },
+                { "Label", "Clientes" },
+                { "Value", Model.TotalClients },
+                { "Sub", $"{Model.ActiveClients} activos / {Model.InactiveClients} inactivos" },
+                { "Color", "#0f2847" }
+        })
+    </div>
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+                {
+            { "Icon", "bi-person-badge" },
+                { "Label", "Cajeros" },
+                { "Value", Model.TotalTellers },
+                { "Sub", "usuarios activos" },
+                { "Color", "#1a3d6e" }
+        })
+    </div>
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+                {
+            { "Icon", "bi-shield-check" },
+                { "Label", "Administradores" },
+                { "Value", Model.TotalAdmins },
+                { "Sub", "usuarios activos" },
+                { "Color", "#166534" }
+        })
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+                {
+            { "Icon", "bi-piggy-bank" },
+                { "Label", "Cuentas de Ahorro" },
+                { "Value", Model.TotalSavingsAccounts },
+                { "Sub", $"{Model.ActiveSavingsAccounts} cuentas activas" },
+                { "Color", "#c9a84c" }
+        })
+    </div>
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+                {
+            { "Icon", "bi-cash-stack" },
+                { "Label", "Balance Total" },
+                { "Value", $"RD$ {Model.TotalSavingsBalance:N2}" },
+                { "Sub", "en cuentas activas" },
+                { "Color", "#c9a84c" }
+        })
+    </div>
+    <div class="col-md-4">
+        @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData)
+                {
+            { "Icon", "bi-graph-up" },
+                { "Label", "Deuda Promedio" },
+                { "Value", $"RD$ {Model.AverageClientDebt:N2}" },
+                { "Sub", "promedio del sistema" },
+                { "Color", "#854d0e" }
+        })
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData) {
+                        { "Icon", "bi-arrow-left-right" },
+                        { "Label", "Transacciones Hoy" },
+                        { "Value", Model.TodayTransactions },
+                        { "Sub", $"{Model.TotalTransactions} total histórico" },
+                        { "Color", "#0f2847" }
+            })
+        </div>
+        <div class="col-md-4">
+            @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData) {
+                        { "Icon", "bi-cash-coin" },
+                        { "Label", "Pagos Hoy" },
+                        { "Value", Model.TodayPayments },
+                        { "Sub", $"{Model.TotalPayments} total histórico" },
+                        { "Color", "#166534" }
+            })
+        </div>
+        <div class="col-md-4">
+            @await Html.PartialAsync("~/Views/Areas/Admin/Home/_StatCard.cshtml", new ViewDataDictionary(ViewData) {
+                        { "Icon", "bi-grid" },
+                        { "Label", "Productos Financieros" },
+                        { "Value", Model.TotalFinancialProducts },
+                        { "Sub", "cuentas + préstamos + tarjetas" },
+                        { "Color", "#854d0e" }
+            })
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-cash-stack" style="color:#c9a84c"></i>
+                Préstamos
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Activos</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                @Model.TotalActiveLoans
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Completados</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                @Model.TotalCompletedLoans
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Capital Total</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @Model.TotalLoanCapital.ToString("N2")
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white border-top-0 pb-3 ps-4">
+                <a asp-area="Admin" asp-controller="Loan" asp-action="Index"
+                   class="btn btn-sm" style="background:#0f2847; color:#fff; border-radius:8px;">
+                    Ver Préstamos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-credit-card" style="color:#c9a84c"></i>
+                Tarjetas de Crédito
+            </div>
+            <div class="card-body p-0">
+                <table class="table mb-0 align-middle">
+                    <tbody>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Activas</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                @Model.TotalActiveCreditCards
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Canceladas</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                @Model.TotalCancelledCreditCards
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="ps-4 text-muted" style="font-size:0.85rem;">Deuda Total</td>
+                            <td class="fw-semibold" style="color:#0f2847;">
+                                RD$ @Model.TotalCreditDebt.ToString("N2")
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white border-top-0 pb-3 ps-4">
+                <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+                   class="btn btn-sm" style="background:#0f2847; color:#fff; border-radius:8px;">
+                    Ver Tarjetas
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

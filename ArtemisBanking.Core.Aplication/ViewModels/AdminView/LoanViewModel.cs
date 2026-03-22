@@ -10,7 +10,7 @@ namespace ArtemisBanking.Core.Aplication.ViewModels
         public string? Status { get; set; } 
 
         [Required(ErrorMessage = "El cliente es requerido.")]
-        public required string CustomerId { get; set; }
+        public string? CustomerId { get; set; }
 
         [Required(ErrorMessage = "El capital es requerido.")]
         [Range(1, double.MaxValue, ErrorMessage = "El capital debe ser mayor a 0.")]
