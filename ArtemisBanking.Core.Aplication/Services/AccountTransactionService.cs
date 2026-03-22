@@ -107,18 +107,18 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 await SaveTransactionAsync(transaction);
                 var customer = await _userService.GetByIdAsync(account.CustomerId ?? "");
-                var ultimos4Digitos = dto.AccountNumber[^4..];
+                var lastFourDigits = dto.AccountNumber[^4..];
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = customer.Email,
-                    Subject = $"Depósito realizado a su cuenta {ultimos4Digitos}",
+                    Subject = $"Depósito realizado a su cuenta {lastFourDigits}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
                         $"Le informamos que se ha realizado un <strong>depósito</strong> a su cuenta.",
                         $"<strong>Monto depositado:</strong> {dto.Amount:C2}",
-                        $"<strong>Cuenta destino:</strong> {ultimos4Digitos}",
+                        $"<strong>Cuenta destino:</strong> {lastFourDigits}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
                 });
@@ -215,18 +215,18 @@ namespace ArtemisBanking.Core.Aplication.Services
                 await SaveTransactionAsync(transaction);
 
                 var customer = await _userService.GetByIdAsync(account.CustomerId ?? "");
-                var ultimos4Digitos = dto.AccountNumber[^4..];
+                var lastFourDigits = dto.AccountNumber[^4..];
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = customer.Email,
-                    Subject = $"Retiro realizado a su cuenta {ultimos4Digitos}",
+                    Subject = $"Retiro realizado a su cuenta {lastFourDigits}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
                         $"Le informamos que se ha realizado un <strong>retiro</strong> de su cuenta.",
                         $"<strong>Monto retirado:</strong> {dto.Amount:C2}",
-                        $"<strong>Cuenta origen:</strong> {ultimos4Digitos}",
+                        $"<strong>Cuenta origen:</strong> {lastFourDigits}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
                 });
@@ -350,20 +350,20 @@ namespace ArtemisBanking.Core.Aplication.Services
                 await _repositoryFactory.GetRepository<CreditCard>().UpdateAsync(card);
 
                 var customer = await _userService.GetByIdAsync(card.CustomerId ?? "");
-                var ultimos4Card = dto.CreditCardNumber[^4..];
-                var ultimos4Account = dto.OriginAccountNumber[^4..];
+                var lastFourDigitsCard = dto.CreditCardNumber[^4..];
+                var lastFourDigitsAccount = dto.OriginAccountNumber[^4..];
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = customer.Email,
-                    Subject = $"Pago realizado a la tarjeta {ultimos4Card}",
+                    Subject = $"Pago realizado a la tarjeta {lastFourDigitsCard}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
                         $"Le informamos que se ha realizado un <strong>pago a su tarjeta de crédito</strong>.",
                         $"<strong>Monto pagado:</strong> {amountToPay:C2}",
-                        $"<strong>Cuenta origen:</strong> {ultimos4Account}",
-                        $"<strong>Tarjeta destino:</strong> {ultimos4Card}",
+                        $"<strong>Cuenta origen:</strong> {lastFourDigitsAccount}",
+                        $"<strong>Tarjeta destino:</strong> {lastFourDigitsCard}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
                 });
@@ -516,7 +516,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 await SaveTransactionAsync(transaction);
 
                 var customer = await _userService.GetByIdAsync(loan.CustomerId ?? "");
-                var ultimos4Account = dto.OriginAccountNumber[^4..];
+                var lastFourDigits = dto.OriginAccountNumber[^4..];
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
@@ -527,7 +527,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                         $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
                         $"Le informamos que se ha realizado un <strong>pago a su préstamo</strong>.",
                         $"<strong>Monto pagado:</strong> {appliedAmount:C2}",
-                        $"<strong>Cuenta origen:</strong> {ultimos4Account}",
+                        $"<strong>Cuenta origen:</strong> {lastFourDigits}",
                         $"<strong>Número de préstamo:</strong> {loan.LoanNumber}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
@@ -653,21 +653,21 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 await SaveTransactionAsync(creditTransaction);
 
-                var ultimos4Origen = dto.OriginAccountNumber[^4..];
-                var ultimos4Destino = dto.DestinationAccountNumber[^4..];
+                var lastFourDigitsOrigin = dto.OriginAccountNumber[^4..];
+                var lastFourDigitsDestination = dto.DestinationAccountNumber[^4..];
 
                 var sender = await _userService.GetByIdAsync(originAccount.CustomerId ?? "");
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = sender.Email,
-                    Subject = $"Transacción realizada a la cuenta {ultimos4Destino}",
+                    Subject = $"Transacción realizada a la cuenta {lastFourDigitsDestination}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{sender.FirstName} {sender.LastName}</strong>,",
                         $"Le informamos que ha realizado una <strong>transferencia</strong> a otra cuenta exitosamente.",
                         $"<strong>Monto transferido:</strong> {dto.Amount:C2}",
-                        $"<strong>Cuenta destino:</strong> {ultimos4Destino}",
+                        $"<strong>Cuenta destino:</strong> {lastFourDigitsDestination}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
                 });
@@ -677,13 +677,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = receiver.Email,
-                    Subject = $"Transacción enviada desde la cuenta {ultimos4Origen}",
+                    Subject = $"Transacción enviada desde la cuenta {lastFourDigitsOrigin}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{receiver.FirstName} {receiver.LastName}</strong>,",
                         $"Le informamos que ha <strong>recibido una transferencia</strong> en su cuenta.",
                         $"<strong>Monto recibido:</strong> {dto.Amount:C2}",
-                        $"<strong>Cuenta origen:</strong> {ultimos4Origen}",
+                        $"<strong>Cuenta origen:</strong> {lastFourDigitsOrigin}",
                         "Si usted no reconoce esta operación, comuníquese con nosotros de inmediato."
                     ]
                 });
