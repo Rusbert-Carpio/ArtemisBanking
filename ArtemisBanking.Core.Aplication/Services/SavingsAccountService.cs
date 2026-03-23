@@ -41,7 +41,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 AccountId = int.Parse(accountNumber),
                 CustomerId = vm.CustomerId,
-                AdminId =loggedUser.Id,
+                AdminId = loggedUser.Id,
                 Balance = vm.InitialDeposit,
                 IsActive = true,
                 CreatedAt = DateTime.UtcNow,
@@ -238,16 +238,22 @@ namespace ArtemisBanking.Core.Aplication.Services
         private async Task<string> GenerateUniqueAccountNumberAsync(
             IRepository<SavingAccount> repo)
         {
+            var loanRepo = _repositoryFactory.GetRepository<Loan>();
             var random = new Random();
             string accountNumber;
 
             do
             {
-                // Genera número de 9 dígitos
                 accountNumber = random.Next(100_000_000, 999_999_999).ToString();
-                var exists = (await repo.GetAllAsync())
+
+                var existsInAccounts = (await repo.GetAllAsync())
                     .Any(a => a.AccountId.ToString() == accountNumber);
-                if (!exists) break;
+
+                var existsInLoans = (await loanRepo.GetAllAsync())
+                    .Any(l => l.LoanNumber == accountNumber);
+
+                if (!existsInAccounts && !existsInLoans) break;
+
             } while (true);
 
             return accountNumber;

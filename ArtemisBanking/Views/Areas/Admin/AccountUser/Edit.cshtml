@@ -109,15 +109,39 @@
                                placeholder="Ej: juanperez01" style="border-radius:8px;" />
                         <span asp-validation-for="UserName" class="text-danger small"></span>
                     </div>
+                    @if (Model.UserType == "Customer")
+                    {
+                        <div class="mb-4 p-3" style="background:#f8fafc; border-radius:10px;
+                                      border:1px dashed #c9a84c;">
+                            <label asp-for="AdditionalAmount" class="form-label fw-semibold"
+                                   style="color:#0f2847; font-size:0.82rem;
+                          text-transform:uppercase; letter-spacing:.5px;">
+                                <i class="bi bi-piggy-bank me-1" style="color:#c9a84c"></i>
+                                Monto Adicional a Cuenta Principal
+                            </label>
+                            <div class="input-group">
+                                <span class="input-group-text"
+                                      style="border-radius:8px 0 0 8px; background:#f8fafc;
+                             color:#64748b; font-size:0.85rem;">
+                                    RD$
+                                </span>
+                                <input asp-for="AdditionalAmount" class="form-control" type="number"
+                                       min="0" step="0.01" placeholder="0.00"
+                                       style="border-radius:0 8px 8px 0;" />
+                            </div>
+                            <small class="text-muted">
+                                Este monto se sumará al saldo actual de la cuenta de ahorro principal.
+                                Dejar en 0 para no modificar el balance.
+                            </small>
+                            <span asp-validation-for="AdditionalAmount" class="text-danger small d-block"></span>
+                        </div>
+                    }
 
-                    <div class="mb-4 p-3" style="background:#f8fafc; border-radius:10px;
-                                                  border:1px dashed #e2e8f0;">
-                        <p class="fw-semibold mb-2" style="color:#0f2847; font-size:0.82rem;
-                                                            text-transform:uppercase; letter-spacing:.5px;">
+                    <div class="mb-4 p-3" style="background:#f8fafc; border-radius:10px; border:1px dashed #e2e8f0;">
+                        <p class="fw-semibold mb-2" style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;">
                             <i class="bi bi-lock me-1" style="color:#c9a84c"></i>
                             Cambiar Contraseña
-                            <span class="text-muted fw-normal ms-1" style="font-size:0.75rem;
-                                                                            text-transform:none;">
+                            <span class="text-muted fw-normal ms-1" style="font-size:0.75rem; text-transform:none;">
                                 (dejar vacío para mantener la actual)
                             </span>
                         </p>

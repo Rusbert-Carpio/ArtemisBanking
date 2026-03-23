@@ -110,6 +110,22 @@ namespace ArtemisBanking.Areas.Controllers.Admin
             try
             {
                 await _userService.UpdateUserAsync(vm);
+                if (vm.UserType == "Customer" && vm.AdditionalAmount > 0)
+                {
+                    var accounts = await _savingsAccountService.GetByCustomerIdAsync(vm.Id);
+                    var primaryAccount = accounts.FirstOrDefault(a => a.AccountType == "Primary");
+
+                    if (primaryAccount != null)
+                    {
+                        await _savingsAccountService.UpdateAsync(new SavingsAccountViewModel
+                        {
+                            Id = primaryAccount.Id,
+                            AdditionalDeposit = vm.AdditionalAmount
+                        });
+                    }
+                }
+
+                TempData["Success"] = "Usuario actualizado exitosamente.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)

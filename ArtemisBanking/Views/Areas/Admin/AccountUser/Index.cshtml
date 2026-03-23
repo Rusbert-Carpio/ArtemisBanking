@@ -4,6 +4,24 @@
     var tellers = ViewBag.Tellers as List<ApplicationUserDto> ?? new();
     var customers = ViewBag.Customers as List<ApplicationUserDto> ?? new();
     var admins = ViewBag.Admins as List<ApplicationUserDto> ?? new();
+    var allUsers = tellers.Concat(customers).Concat(admins).ToList();
+}
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#dcfce7; color:#166534;">
+        <i class="bi bi-check-circle me-2"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show mb-4"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
 }
 
 <div class="d-flex justify-content-between align-items-center mb-4">
@@ -20,7 +38,16 @@
 
 <ul class="nav mb-3" id="userTabs" style="border-bottom: 2px solid #e2e8f0; gap:4px;">
     <li class="nav-item">
-        <button class="tab-btn active" data-tab="tellers">
+        <button class="tab-btn active" data-tab="all">
+            <i class="bi bi-people me-1"></i>
+            Todos
+            <span class="badge ms-1" style="background:#0f2847; color:#fff;">
+                @(tellers.Count + customers.Count + admins.Count)
+            </span>
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="tab-btn" data-tab="tellers">
             <i class="bi bi-person-badge me-1"></i>
             Cajeros
             <span class="badge ms-1" style="background:#0f2847; color:#fff;">@tellers.Count</span>
@@ -42,7 +69,16 @@
     </li>
 </ul>
 
-<div id="tab-tellers" class="tab-content">
+
+<div id="tab-all" class="tab-content">
+    @await Html.PartialAsync("~/Views/Areas/Admin/AccountUser/_UserTable.cshtml", allUsers,
+    new ViewDataDictionary(ViewData) {
+        { "Role", "All" }, { "RoleLabel", "Usuario" },
+        { "BadgeBg", "#f1f5f9" }, { "BadgeColor", "#475569" }
+        })
+</div>
+
+<div id="tab-tellers" class="tab-content" style="display:none;">
     @await Html.PartialAsync("~/Views/Areas/Admin/AccountUser/_UserTable.cshtml", tellers, new ViewDataDictionary(ViewData) {
     { "Role", "Teller" }, { "RoleLabel", "Cajero" },
         { "BadgeBg", "#e8f0fe" }, { "BadgeColor", "#1a3d6e" }
@@ -120,6 +156,45 @@
     </div>
 </div>
 
+<div class="modal fade" id="confirmStatusModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content" style="border-radius:14px; border:none;">
+            <div class="modal-header" style="background:#0f2847; border-radius:14px 14px 0 0;
+                                             padding:16px 24px;">
+                <h6 class="modal-title fw-bold mb-0" style="color:#fff;">
+                    Confirmar Acción
+                </h6>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4 text-center">
+                <p class="mb-1" style="color:#0f2847; font-size:0.9rem;">
+                    ¿Está seguro que desea
+                    <span id="confirm-accion" class="fw-semibold"></span>
+                    al usuario
+                </p>
+                <p class="fw-bold mb-0" style="color:#0f2847;"
+                   id="confirm-nombre"></p>
+            </div>
+            <div class="modal-footer justify-content-center gap-2"
+                 style="border-top:1px solid #f1f5f9; padding:12px 24px;">
+                <button type="button" class="btn btn-sm btn-light"
+                        style="border-radius:8px;"
+                        data-bs-dismiss="modal">
+                    Cancelar
+                </button>
+                <form id="confirmStatusForm" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" id="confirmStatusBtn" class="btn btn-sm"
+                            style="border-radius:8px; color:#fff;">
+                        Confirmar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Styles {
     <style>
         .tab-btn {
@@ -157,6 +232,20 @@
                 document.getElementById('tab-' + btn.dataset.tab).style.display = 'block';
             });
         });
+
+        function abrirConfirmEstado(userId, nombre, isActive) {
+            const accion = isActive ? 'desactivar' : 'activar';
+            const color  = isActive ? '#991b1b' : '#166534';
+
+            document.getElementById('confirm-accion').textContent = accion;
+            document.getElementById('confirm-accion').style.color = color;
+            document.getElementById('confirm-nombre').textContent = nombre;
+            document.getElementById('confirmStatusBtn').style.background = color;
+            document.getElementById('confirmStatusForm').action =
+                '/Admin/AccountUser/ChangeStatus/' + userId;
+
+            new bootstrap.Modal(document.getElementById('confirmStatusModal')).show();
+        }
 
         // Modal
         function openModal(id, firstName, lastName, userName, identification, email, role, isActive, createdDate) {

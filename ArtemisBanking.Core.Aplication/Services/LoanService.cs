@@ -388,17 +388,24 @@ namespace ArtemisBanking.Core.Aplication.Services
                 : 10000000;
         }
 
-        private async Task<string> GenerateUniqueLoanNumberAsync(IRepository<Loan> repo)
+        private async Task<string> GenerateUniqueLoanNumberAsync(IRepository<Loan> loanRepo)
         {
+            var accountRepo = _repositoryFactory.GetRepository<SavingAccount>();
             var random = new Random();
             string loanNumber;
 
             do
             {
                 loanNumber = random.Next(100_000_000, 999_999_999).ToString();
-                var exists = (await repo.GetAllAsync())
+
+                var existsInLoans = (await loanRepo.GetAllAsync())
                     .Any(l => l.LoanNumber == loanNumber);
-                if (!exists) break;
+
+                var existsInAccounts = (await accountRepo.GetAllAsync())
+                    .Any(a => a.AccountId.ToString() == loanNumber);
+
+                if (!existsInLoans && !existsInAccounts) break;
+
             } while (true);
 
             return loanNumber;

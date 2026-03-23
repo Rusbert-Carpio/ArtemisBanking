@@ -129,14 +129,14 @@ namespace ArtemisBanking.Controllers
             try
             {
                 await _userService.ActivateAccountAsync(userId, token);
-                ViewBag.Message = "Tu cuenta ha sido activada exitosamente. Ya puedes iniciar sesión.";
+                ViewBag.Success = "Tu cuenta ha sido activada exitosamente. Ya puedes iniciar sesión.";
             }
             catch (Exception ex)
             {
                 ViewBag.Error = ex.Message;
             }
 
-            return View();
+            return View("~/Views/Login/ActivateAccount.cshtml");
         }
 
 

@@ -1,0 +1,83 @@
+﻿@{
+    ViewData["Title"] = "Activación de Cuenta";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Activación de Cuenta — Artemis Banking</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+</head>
+<body style="background:#f0f4f9; min-height:100vh;
+             display:flex; align-items:center; justify-content:center;">
+
+    <div style="max-width:480px; width:100%; padding:16px;">
+        <div class="card" style="border:none; border-radius:16px; box-shadow:0 4px 24px rgba(15,40,71,0.10);">
+            <div class="text-center py-4"
+                 style="background:#0f2847; border-radius:16px 16px 0 0;">
+                <h1 class="fw-bold mb-1"
+                    style="color:#c9a84c; letter-spacing:2px; font-size:1.4rem;">
+                    ARTEMIS BANKING
+                </h1>
+                <p class="mb-0 small" style="color:#a8b8d8;">Tu banco, siempre contigo</p>
+            </div>
+
+            <div class="card-body p-5 text-center">
+
+                @if (ViewBag.Success != null)
+                {
+                    <div style="width:72px; height:72px; border-radius:50%;
+                                    background:#dcfce7; display:flex; align-items:center;
+                                    justify-content:center; margin:0 auto 20px;">
+                        <i class="bi bi-check-circle-fill fs-2" style="color:#166534;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color:#0f2847;">
+                        Cuenta Activada
+                    </h5>
+                    <p class="text-muted mb-4" style="font-size:0.9rem;">
+                        @ViewBag.Success
+                    </p>
+                    <a asp-controller="Login" asp-action="Index"
+                       class="btn w-100 py-2 fw-semibold"
+                       style="background:#0f2847; color:#fff; border-radius:10px;">
+                        Iniciar Sesión
+                    </a>
+                }
+                else
+                {
+                    <div style="width:72px; height:72px; border-radius:50%;
+                                    background:#fee2e2; display:flex; align-items:center;
+                                    justify-content:center; margin:0 auto 20px;">
+                        <i class="bi bi-x-circle-fill fs-2" style="color:#991b1b;"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2" style="color:#0f2847;">
+                        Enlace Inválido
+                    </h5>
+                    <p class="text-muted mb-4" style="font-size:0.9rem;">
+                        @(ViewBag.Error ?? "El enlace de activación es inválido o ha expirado.")
+                    </p>
+                    <a asp-controller="Login" asp-action="Index"
+                       class="btn w-100 py-2 fw-semibold"
+                       style="background:#0f2847; color:#fff; border-radius:10px;">
+                        Volver al Login
+                    </a>
+                }
+
+            </div>
+
+            <div class="text-center py-3 small"
+                 style="background:#f8fafc; border-radius:0 0 16px 16px;
+                        color:#94a3b8; border-top:1px solid #e2e8f0;">
+                © @DateTime.Now.Year Artemis Banking. Todos los derechos reservados.
+            </div>
+
+        </div>
+    </div>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ using ArtemisBanking.Infrastructure.Identity.Entities;
 using ArtemisBanking.Infrastructure.Identity.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
@@ -21,6 +22,7 @@ namespace ArtemisBanking.Infraestructure.Identity.Services
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly JwtSettings _jwtSettings;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IConfiguration _configuration;
 
         public AccountServiceForWebApi(
             UserManager<ApplicationUser> userManager,
@@ -28,8 +30,9 @@ namespace ArtemisBanking.Infraestructure.Identity.Services
             ILogger<ApplicationUserService> logger,
             IEmailService emailService,
             IHttpContextAccessor httpContextAccessor,
+            IConfiguration configuration,
             IOptions<JwtSettings> jwtSettings)
-            : base(userManager, signInManager, logger, emailService, httpContextAccessor)
+            : base(userManager, signInManager, logger, emailService, httpContextAccessor, configuration)
         {
             _userManager = userManager;
             _signInManager = signInManager;

@@ -3,12 +3,14 @@
     var roleLabel = ViewData["RoleLabel"]?.ToString();
     var badgeBg = ViewData["BadgeBg"]?.ToString();
     var badgeColor = ViewData["BadgeColor"]?.ToString();
+    var tableId = $"table-{roleLabel?.ToLower()}";
+    var pagId = $"pag-{roleLabel?.ToLower()}";
 }
 
 <div class="card">
     <div class="card-body p-0">
         <div class="table-responsive">
-            <table class="table table-hover mb-0 align-middle">
+            <table class="table table-hover mb-0 align-middle" id="@tableId">
                 <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
                               text-transform:uppercase; letter-spacing:.5px;">
                     <tr>
@@ -31,64 +33,158 @@
                             </td>
                         </tr>
                     }
-                    @foreach (var user in Model)
+                    else
                     {
-                        <tr>
-                            <td class="ps-4 fw-semibold" style="color:#0f2847">
-                                @user.FirstName @user.LastName
-                            </td>
-                            <td class="text-muted">@user.UserName</td>
-                            <td class="text-muted">@user.Identification</td>
-                            <td class="text-muted">@user.Email</td>
-                            <td>
-                                <span class="badge fw-500"
-                                      style="background:@badgeBg; color:@badgeColor;">
-                                    @roleLabel
-                                </span>
-                            </td>
-                            <td>
-                                @if (user.IsActive)
-                                {
-                                    <span class="badge" style="background:#dcfce7; color:#166534;">
-                                        <i class="bi bi-check-circle me-1"></i>Activo
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge" style="background:#fee2e2; color:#991b1b;">
-                                        <i class="bi bi-x-circle me-1"></i>Inactivo
-                                    </span>
-                                }
-                            </td>
-                            <td class="text-end pe-4">
-                                <button class="btn btn-sm btn-light me-1"
-                                        onclick="openModal('@user.Id','@user.FirstName','@user.LastName',
-                                                         '@user.UserName','@user.Identification','@user.Email',
-                                                         '@user.UserType','@user.IsActive',
-                                                         '@user.CreatedDate.ToString("dd/MM/yyyy")')"
-                                        title="Ver detalles">
-                                    <i class="bi bi-eye" style="color:#c9a84c"></i>
-                                </button>
-                                <a asp-area="Admin" asp-controller="AccountUser"
-                                   asp-action="Edit" asp-route-id="@user.Id"
-                                   class="btn btn-sm btn-light me-1" title="Editar">
-                                    <i class="bi bi-pencil" style="color:#0f2847"></i>
-                                </a>
-                                <form asp-area="Admin" asp-controller="AccountUser"
-                                      asp-action="ChangeStatus" asp-route-id="@user.Id"
-                                      method="post" class="d-inline">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-sm btn-light"
-                                            title="@(user.IsActive ? "Desactivar" : "Activar")">
+                        @foreach (var user in Model)
+                        {
+                            <tr class="user-row">
+                                <td class="ps-4 fw-semibold" style="color:#0f2847">
+                                    @user.FirstName @user.LastName
+                                </td>
+                                <td class="text-muted">@user.UserName</td>
+                                <td class="text-muted">@user.Identification</td>
+                                <td class="text-muted">@user.Email</td>
+                                <td>
+                                    @if (ViewData["Role"]?.ToString() == "All")
+                                    {
+                                        var bg = user.UserType == "Admin" ? "#f0fdf4" :
+                                        user.UserType == "Teller" ? "#e8f0fe" : "#fef9ec";
+                                        var c = user.UserType == "Admin" ? "#166534" :
+                                        user.UserType == "Teller" ? "#1a3d6e" : "#854d0e";
+                                        var rl = user.UserType == "Admin" ? "Administrador" :
+                                        user.UserType == "Teller" ? "Cajero" : "Cliente";
+                                        <span class="badge" style="background:@bg; color:@c; font-weight:500;">@rl</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge fw-500" style="background:@badgeBg; color:@badgeColor;">
+                                            @roleLabel
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (user.IsActive)
+                                    {
+                                        <span class="badge"
+                                              style="background:#dcfce7; color:#166534;">
+                                            <i class="bi bi-check-circle me-1"></i>Activo
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge"
+                                              style="background:#fee2e2; color:#991b1b;">
+                                            <i class="bi bi-x-circle me-1"></i>Inactivo
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-light me-1"
+                                            onclick="openModal('@user.Id','@user.FirstName','@user.LastName',
+                                                             '@user.UserName','@user.Identification','@user.Email',
+                                                             '@user.UserType','@user.IsActive',
+                                                             '@user.CreatedDate.ToString("dd/MM/yyyy")')"
+                                            title="Ver detalles">
+                                        <i class="bi bi-eye" style="color:#c9a84c"></i>
+                                    </button>
+                                    <a asp-area="Admin" asp-controller="AccountUser"
+                                       asp-action="Edit" asp-route-id="@user.Id"
+                                       class="btn btn-sm btn-light me-1" title="Editar">
+                                        <i class="bi bi-pencil" style="color:#0f2847"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-light"
+                                            title="@(user.IsActive ? "Desactivar" : "Activar")"
+                                            onclick="abrirConfirmEstado('@user.Id', '@user.FirstName @user.LastName', @user.IsActive.ToString().ToLower())">
                                         <i class="bi @(user.IsActive ? "bi-toggle-on" : "bi-toggle-off")"
                                            style="color:@(user.IsActive ? "#166634" : "#991b1b")"></i>
                                     </button>
-                                </form>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        }
                     }
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<div id="@pagId" class="d-flex justify-content-between align-items-center px-3 py-3">
+    <small class="text-muted" id="@(pagId)-info"></small>
+    <ul class="pagination pagination-sm mb-0" id="@(pagId)-pages"></ul>
+</div>
+
+<script>
+    (function () {
+        const tableId = '@tableId';
+        const pagId   = '@pagId';
+        const perPage = 20;
+        let currentPage = 1;
+
+        const rows = Array.from(
+            document.querySelectorAll(`#${tableId} tbody .user-row`)
+        );
+
+        function render() {
+            const total = rows.length;
+            const totalPages = Math.ceil(total / perPage);
+            const start = (currentPage - 1) * perPage;
+            const end   = start + perPage;
+
+            rows.forEach((row, i) => {
+                row.style.display = i >= start && i < end ? '' : 'none';
+            });
+
+            // Info
+            const infoEl = document.getElementById(`${pagId}-info`);
+            if (infoEl)
+                infoEl.textContent = total > 0
+                    ? `Mostrando ${Math.min(start + 1, total)}–${Math.min(end, total)} de ${total}`
+                    : '';
+
+            // Páginas
+            const pagesEl = document.getElementById(`${pagId}-pages`);
+            if (!pagesEl) return;
+            pagesEl.innerHTML = '';
+
+            if (totalPages <= 0) return;
+
+            // Anterior
+            const prev = document.createElement('li');
+            prev.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prev.innerHTML = `<a class="page-link" href="#">&laquo;</a>`;
+            prev.addEventListener('click', e => {
+                e.preventDefault();
+                if (currentPage > 1) { currentPage--; render(); }
+            });
+            pagesEl.appendChild(prev);
+
+            // Números
+            for (let p = 1; p <= totalPages; p++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${p === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#">${p}</a>`;
+                if (p === currentPage)
+                    li.querySelector('a').style.cssText =
+                        'background:#0f2847; border-color:#0f2847; color:#fff;';
+                li.addEventListener('click', e => {
+                    e.preventDefault();
+                    currentPage = p;
+                    render();
+                });
+                pagesEl.appendChild(li);
+            }
+
+            // Siguiente
+            const next = document.createElement('li');
+            next.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            next.innerHTML = `<a class="page-link" href="#">&raquo;</a>`;
+            next.addEventListener('click', e => {
+                e.preventDefault();
+                if (currentPage < totalPages) { currentPage++; render(); }
+            });
+            pagesEl.appendChild(next);
+        }
+
+        render();
+    })();
+</script>
