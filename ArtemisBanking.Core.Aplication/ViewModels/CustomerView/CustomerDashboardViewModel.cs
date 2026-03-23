@@ -2,8 +2,8 @@
 {
     public class CustomerDashboardViewModel
     {
-        public List<CustomerSavingAccountViewModel> SavingAccounts { get; set; } = new();
-        public List<CustomerLoanViewModel> Loans { get; set; } = new();
-        public List<CustomerCreditCardViewModel> CreditCards { get; set; } = new();
+        public List<CustomerSavingAccountViewModel> SavingAccounts { get; set; } 
+        public List<CustomerLoanViewModel> Loans { get; set; } 
+        public List<CustomerCreditCardViewModel> CreditCards { get; set; } 
     }
 }

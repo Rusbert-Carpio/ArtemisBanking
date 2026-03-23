@@ -8,7 +8,7 @@
 
         public decimal Capital { get; set; }
 
-        public decimal MonthlyPayment { get; set; }
+        public decimal MonthlyMayment { get; set; }
 
         public int TermInMonths { get; set; }
 

@@ -1,10 +1,7 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.TransferToThird;
-using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Interfaces.Services;
+﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ArtemisBanking.Areas.Controllers.Customer
 {
@@ -12,24 +9,14 @@ namespace ArtemisBanking.Areas.Controllers.Customer
     [Authorize(Roles = "Customer")]
     public class TransferController : Controller
     {
-        private readonly IApplicationUserService _applicationUserService;
-        private readonly ICustomerDashboardService _customerDashboardService;
-        private readonly IBeneficiaryService _beneficiaryService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly ICustomerTransferService _customerTransferService;
 
         private const string CreateView = "~/Views/Areas/Customer/Transfer/Create.cshtml";
         private const string ConfirmView = "~/Views/Areas/Customer/Transfer/Confirm.cshtml";
 
-        public TransferController(
-            IApplicationUserService applicationUserService,
-            ICustomerDashboardService customerDashboardService,
-            IBeneficiaryService beneficiaryService,
-            IAccountTransactionService accountTransactionService)
+        public TransferController(ICustomerTransferService customerTransferService)
         {
-            _applicationUserService = applicationUserService;
-            _customerDashboardService = customerDashboardService;
-            _beneficiaryService = beneficiaryService;
-            _accountTransactionService = accountTransactionService;
+            _customerTransferService = customerTransferService;
         }
 
         [HttpGet]
@@ -37,12 +24,10 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Transferencia";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
+            var vm = await _customerTransferService.GetCreateViewModelAsync();
 
-            var vm = new CustomerTransferViewModel();
-            await LoadDropdowns(vm, loggedUser.Id);
+            if (vm == null)
+                return RedirectToAction("Logout", "Login", new { area = "" });
 
             return View(CreateView, vm);
         }
@@ -53,55 +38,30 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Transferencia";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
-
             if (!ModelState.IsValid)
             {
-                await LoadDropdowns(vm, loggedUser.Id);
+                await _customerTransferService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            var beneficiaries = await _beneficiaryService.GetAllByCustomerIdAsync(loggedUser.Id);
-            var selectedBeneficiary = beneficiaries.FirstOrDefault(x => x.Id == vm.BeneficiaryId);
+            var result = await _customerTransferService.ValidateAsync(vm);
 
-            if (selectedBeneficiary == null)
+            if (!result.Success || result.Data == null)
             {
-                ModelState.AddModelError(string.Empty, "Debes seleccionar un beneficiario válido.");
-                await LoadDropdowns(vm, loggedUser.Id);
-                return View(CreateView, vm);
-            }
-
-            var dto = new TransferToThirdPartyDto
-            {
-                OriginAccountNumber = vm.OriginAccountNumber,
-                DestinationAccountNumber = selectedBeneficiary.AccountNumber.ToString(),
-                Amount = vm.Amount,
-                TellerId = loggedUser.Id
-            };
-
-            var validation = await _accountTransactionService.ValidateThirdPartyTransfer(dto);
-
-            if (!validation.Success || validation.Data == null)
-            {
-                foreach (var message in validation.Messages)
+                foreach (var message in result.Messages)
                     ModelState.AddModelError(string.Empty, message);
 
-                await LoadDropdowns(vm, loggedUser.Id);
+                await _customerTransferService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            vm.DestinationAccountNumber = selectedBeneficiary.AccountNumber.ToString();
-            vm.BeneficiaryName = validation.Data.DestinationAccountHolder;
+            TempData["OriginAccountNumber"] = result.Data.OriginAccountNumber;
+            TempData["DestinationAccountNumber"] = result.Data.DestinationAccountNumber;
+            TempData["BeneficiaryName"] = result.Data.BeneficiaryName;
+            TempData["Amount"] = result.Data.Amount.ToString();
+            TempData["BeneficiaryId"] = result.Data.BeneficiaryId.ToString();
 
-            TempData["OriginAccountNumber"] = vm.OriginAccountNumber;
-            TempData["DestinationAccountNumber"] = vm.DestinationAccountNumber;
-            TempData["BeneficiaryName"] = vm.BeneficiaryName;
-            TempData["Amount"] = vm.Amount.ToString();
-            TempData["BeneficiaryId"] = vm.BeneficiaryId.ToString();
-
-            return View(ConfirmView, vm);
+            return View(ConfirmView, result.Data);
         }
 
         [HttpPost]
@@ -109,10 +69,6 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         public async Task<IActionResult> Confirm()
         {
             ViewData["Title"] = "Confirmar Transferencia";
-
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
 
             var originAccountNumber = TempData["OriginAccountNumber"]?.ToString();
             var destinationAccountNumber = TempData["DestinationAccountNumber"]?.ToString();
@@ -129,15 +85,16 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return RedirectToAction(nameof(Create));
             }
 
-            var dto = new TransferToThirdPartyDto
+            var vm = new CustomerTransferViewModel
             {
                 OriginAccountNumber = originAccountNumber,
                 DestinationAccountNumber = destinationAccountNumber,
+                BeneficiaryName = beneficiaryName ?? string.Empty,
                 Amount = amount,
-                TellerId = loggedUser.Id
+                BeneficiaryId = int.TryParse(beneficiaryIdText, out int beneficiaryId) ? beneficiaryId : 0
             };
 
-            var result = await _accountTransactionService.TransferToThirdPartyAsync(dto);
+            var result = await _customerTransferService.ConfirmAsync(vm);
 
             if (!result.Success)
             {
@@ -147,29 +104,6 @@ namespace ArtemisBanking.Areas.Controllers.Customer
 
             TempData["SuccessMessage"] = "Transferencia realizada correctamente.";
             return RedirectToAction(nameof(Create));
-        }
-
-        private async Task LoadDropdowns(CustomerTransferViewModel vm, string customerId)
-        {
-            var dashboard = await _customerDashboardService.GetDashboardAsync(customerId);
-            var beneficiaries = await _beneficiaryService.GetAllByCustomerIdAsync(customerId);
-
-            vm.OriginAccounts = dashboard.SavingAccounts
-                .Where(a => a.IsActive)
-                .Select(a => new SelectListItem
-                {
-                    Value = a.AccountId.ToString(),
-                    Text = $"{a.AccountId} - Balance: {a.Balance:C}"
-                })
-                .ToList();
-
-            vm.Beneficiaries = beneficiaries
-                .Select(b => new SelectListItem
-                {
-                    Value = b.Id.ToString(),
-                    Text = $"{b.AccountNumber} - {b.BeneficiaryFullName}"
-                })
-                .ToList();
         }
     }
 }

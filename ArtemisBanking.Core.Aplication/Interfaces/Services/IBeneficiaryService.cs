@@ -4,8 +4,9 @@ namespace ArtemisBanking.Core.Aplication.Interfaces.Services
 {
     public interface IBeneficiaryService
     {
-        Task<List<CustomerBeneficiaryViewModel>> GetAllByCustomerIdAsync(string customerId);
-        Task<string?> AddAsync(SaveBeneficiaryViewModel vm, string customerId);
-        Task<bool> DeleteAsync(int id, string customerId);
+        Task<List<CustomerBeneficiaryViewModel>?> GetAllAsync();
+        Task<SaveBeneficiaryViewModel?> GetCreateViewModelAsync();
+        Task<string?> AddAsync(SaveBeneficiaryViewModel vm);
+        Task<bool?> DeleteAsync(int id);
     }
 }

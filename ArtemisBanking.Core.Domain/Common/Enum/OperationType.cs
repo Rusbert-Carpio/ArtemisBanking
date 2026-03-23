@@ -9,6 +9,7 @@
         Consumption,
         Deposit,
         Withdrawal,
-        BetweenAccounts
+        BetweenAccounts,
+        CashAdvance
     }
 }

@@ -1,5 +1,4 @@
-﻿using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Interfaces.Services;
+﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,17 +10,13 @@ namespace ArtemisBanking.Areas.Controllers.Customer
     public class BeneficiaryController : Controller
     {
         private readonly IBeneficiaryService _beneficiaryService;
-        private readonly IApplicationUserService _applicationUserService;
 
         private const string IndexView = "~/Views/Areas/Customer/Beneficiary/Index.cshtml";
         private const string CreateView = "~/Views/Areas/Customer/Beneficiary/Create.cshtml";
 
-        public BeneficiaryController(
-            IBeneficiaryService beneficiaryService,
-            IApplicationUserService applicationUserService)
+        public BeneficiaryController(IBeneficiaryService beneficiaryService)
         {
             _beneficiaryService = beneficiaryService;
-            _applicationUserService = applicationUserService;
         }
 
         [HttpGet]
@@ -29,12 +24,10 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Beneficiarios";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+            var vm = await _beneficiaryService.GetAllAsync();
 
-            if (loggedUser == null)
+            if (vm == null)
                 return RedirectToAction("Logout", "Login", new { area = "" });
-
-            var vm = await _beneficiaryService.GetAllByCustomerIdAsync(loggedUser.Id);
 
             return View(IndexView, vm);
         }
@@ -44,12 +37,12 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Nuevo Beneficiario";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+            var vm = await _beneficiaryService.GetCreateViewModelAsync();
 
-            if (loggedUser == null)
+            if (vm == null)
                 return RedirectToAction("Logout", "Login", new { area = "" });
 
-            return View(CreateView, new SaveBeneficiaryViewModel());
+            return View(CreateView, vm);
         }
 
         [HttpPost]
@@ -58,15 +51,13 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Nuevo Beneficiario";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
-
             if (!ModelState.IsValid)
                 return View(CreateView, vm);
 
-            var error = await _beneficiaryService.AddAsync(vm, loggedUser.Id);
+            var error = await _beneficiaryService.AddAsync(vm);
+
+            if (error == "Usuario no autenticado.")
+                return RedirectToAction("Logout", "Login", new { area = "" });
 
             if (!string.IsNullOrWhiteSpace(error))
             {
@@ -82,14 +73,12 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)
         {
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+            var deleted = await _beneficiaryService.DeleteAsync(id);
 
-            if (loggedUser == null)
+            if (deleted == null)
                 return RedirectToAction("Logout", "Login", new { area = "" });
 
-            var deleted = await _beneficiaryService.DeleteAsync(id, loggedUser.Id);
-
-            TempData["SuccessMessage"] = deleted
+            TempData["SuccessMessage"] = deleted.Value
                 ? "Beneficiario eliminado correctamente."
                 : "No fue posible eliminar el beneficiario.";
 

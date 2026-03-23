@@ -20,8 +20,15 @@ namespace ArtemisBanking.Core.Aplication.Services
             _applicationUserService = applicationUserService;
         }
 
-        public async Task<List<CustomerBeneficiaryViewModel>> GetAllByCustomerIdAsync(string customerId)
+        public async Task<List<CustomerBeneficiaryViewModel>?> GetAllAsync()
         {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+
             var beneficiaryRepo = _repositoryFactory.GetRepository<Beneficiary>();
             var accountRepo = _repositoryFactory.GetRepository<SavingAccount>();
 
@@ -67,8 +74,25 @@ namespace ArtemisBanking.Core.Aplication.Services
             return result;
         }
 
-        public async Task<string?> AddAsync(SaveBeneficiaryViewModel vm, string customerId)
+        public async Task<SaveBeneficiaryViewModel?> GetCreateViewModelAsync()
         {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            return new SaveBeneficiaryViewModel();
+        }
+
+        public async Task<string?> AddAsync(SaveBeneficiaryViewModel vm)
+        {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return "Usuario no autenticado.";
+
+            var customerId = loggedUser.Id;
+
             var beneficiaryRepo = _repositoryFactory.GetRepository<Beneficiary>();
             var accountRepo = _repositoryFactory.GetRepository<SavingAccount>();
 
@@ -116,8 +140,15 @@ namespace ArtemisBanking.Core.Aplication.Services
             return null;
         }
 
-        public async Task<bool> DeleteAsync(int id, string customerId)
+        public async Task<bool?> DeleteAsync(int id)
         {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+
             var beneficiaryRepo = _repositoryFactory.GetRepository<Beneficiary>();
 
             var beneficiary = await beneficiaryRepo

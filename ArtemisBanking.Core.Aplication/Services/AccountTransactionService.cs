@@ -288,6 +288,8 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             try
             {
+                const decimal interestRate = 6.25m;
+
                 var card = await _repositoryFactory.GetRepository<CreditCard>()
                     .Query()
                     .FirstOrDefaultAsync(c => c.CardNumber == dto.CreditCardNumber);
@@ -332,11 +334,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                 }
 
                 var availableCredit = card.CreditLimit - card.CurrentDebit;
+                var interestAmount = dto.Amount * (interestRate / 100m);
+                var totalChargedToCard = dto.Amount + interestAmount;
 
-                if (dto.Amount > availableCredit)
+                if (totalChargedToCard > availableCredit)
                 {
                     response.Success = false;
-                    response.Messages.Add("El monto excede el crédito disponible de la tarjeta.");
+                    response.Messages.Add("El monto solicitado más el interés excede el crédito disponible de la tarjeta.");
                     return response;
                 }
 
@@ -350,7 +354,10 @@ namespace ArtemisBanking.Core.Aplication.Services
                         : customer.FullName,
                     DestinationAccountNumber = dto.DestinationAccountNumber,
                     AvailableCredit = availableCredit,
-                    AmountToAdvance = dto.Amount
+                    AmountToAdvance = dto.Amount,
+                    InterestRateApplied = interestRate,
+                    InterestAmount = interestAmount,
+                    TotalChargedToCard = totalChargedToCard
                 };
 
                 return response;
@@ -363,7 +370,6 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return response;
             }
         }
-
         public async Task<OperationResult<bool>> ProcessCashAdvanceAsync(CashAdvanceDto dto)
         {
             OperationResult<bool> response = new();
@@ -394,7 +400,10 @@ namespace ArtemisBanking.Core.Aplication.Services
                     return response;
                 }
 
-                card.CurrentDebit += dto.Amount;
+                var interestAmount = validation.Data.InterestAmount;
+                var totalChargedToCard = validation.Data.TotalChargedToCard;
+
+                card.CurrentDebit += totalChargedToCard;
                 account.Balance += dto.Amount;
 
                 await _repositoryFactory.GetRepository<CreditCard>().UpdateAsync(card);
@@ -409,26 +418,27 @@ namespace ArtemisBanking.Core.Aplication.Services
                     OperationType = OperationType.CashAdvance,
                     Origin = dto.CreditCardNumber,
                     Beneficiary = dto.DestinationAccountNumber,
+                    Description = $"Avance de efectivo por {dto.Amount:C} con interés de {interestAmount:C}",
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
-                    CreatedById = dto.TellerId
+                    CreatedById = dto.TellerId,
+                    IsDeleted = false
                 };
 
-                await SaveTransactionAsync(transaction);
+                await _repositoryFactory.GetRepository<AccountTransaction>().AddAsync(transaction);
 
                 response.Success = true;
                 response.Data = true;
-                response.Messages.Add("Avance de efectivo realizado correctamente.");
-
-                return response;
+                response.Messages.Add("Avance de efectivo procesado correctamente.");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, ex.Message);
                 response.Success = false;
-                response.Messages.Add($"Error al procesar el avance de efectivo: {ex.InnerException?.Message ?? ex.Message}");
-                return response;
+                response.Messages.Add("Ocurrió un error al procesar el avance de efectivo.");
+                response.Messages.Add(ex.Message);
             }
+
+            return response;
         }
 
         public async Task<OperationResult<CreditCardPaymentConfirmationDto>> ValidateCreditCardPayment(PayCreditCardDto dto)

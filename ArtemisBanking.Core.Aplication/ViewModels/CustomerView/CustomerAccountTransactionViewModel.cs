@@ -12,6 +12,6 @@
 
         public string? OriginAccount { get; set; }
 
-        public string? DestinationAccount { get; set; } = string.Empty;
+        public string? DestinationAccount { get; set; } 
     }
 }

@@ -1,0 +1,103 @@
+﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
+using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace ArtemisBanking.Areas.Controllers.Customer
+{
+    [Area("Customer")]
+    [Authorize(Roles = "Customer")]
+    public class OwnTransferController : Controller
+    {
+        private readonly ICustomerOwnTransferService _customerOwnTransferService;
+
+        private const string CreateView = "~/Views/Areas/Customer/OwnTransfer/Create.cshtml";
+        private const string ConfirmView = "~/Views/Areas/Customer/OwnTransfer/Confirm.cshtml";
+
+        public OwnTransferController(ICustomerOwnTransferService customerOwnTransferService)
+        {
+            _customerOwnTransferService = customerOwnTransferService;
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            ViewData["Title"] = "Transferencia entre Cuentas";
+
+            var vm = await _customerOwnTransferService.GetCreateViewModelAsync();
+
+            if (vm == null)
+                return RedirectToAction("Logout", "Login", new { area = "" });
+
+            return View(CreateView, vm);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Create(CustomerOwnTransferViewModel vm)
+        {
+            ViewData["Title"] = "Transferencia entre Cuentas";
+
+            if (!ModelState.IsValid)
+            {
+                await _customerOwnTransferService.PopulateOptionsAsync(vm);
+                return View(CreateView, vm);
+            }
+
+            var result = await _customerOwnTransferService.ValidateAsync(vm);
+
+            if (!result.Success || result.Data == null)
+            {
+                foreach (var message in result.Messages)
+                    ModelState.AddModelError(string.Empty, message);
+
+                await _customerOwnTransferService.PopulateOptionsAsync(vm);
+                return View(CreateView, vm);
+            }
+
+            TempData["OriginAccountNumber"] = result.Data.OriginAccountNumber;
+            TempData["DestinationAccountNumber"] = result.Data.DestinationAccountNumber;
+            TempData["Amount"] = result.Data.Amount.ToString();
+
+            return View(ConfirmView, result.Data);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Confirm()
+        {
+            ViewData["Title"] = "Confirmar Transferencia entre Cuentas";
+
+            var originAccountNumber = TempData["OriginAccountNumber"]?.ToString();
+            var destinationAccountNumber = TempData["DestinationAccountNumber"]?.ToString();
+            var amountText = TempData["Amount"]?.ToString();
+
+            if (string.IsNullOrWhiteSpace(originAccountNumber) ||
+                string.IsNullOrWhiteSpace(destinationAccountNumber) ||
+                string.IsNullOrWhiteSpace(amountText) ||
+                !decimal.TryParse(amountText, out decimal amount))
+            {
+                TempData["ErrorMessage"] = "No se encontró una transferencia pendiente de confirmar.";
+                return RedirectToAction(nameof(Create));
+            }
+
+            var vm = new CustomerOwnTransferViewModel
+            {
+                OriginAccountNumber = originAccountNumber,
+                DestinationAccountNumber = destinationAccountNumber,
+                Amount = amount
+            };
+
+            var result = await _customerOwnTransferService.ConfirmAsync(vm);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Messages.FirstOrDefault() ?? "No se pudo completar la transferencia.";
+                return RedirectToAction(nameof(Create));
+            }
+
+            TempData["SuccessMessage"] = "Transferencia entre cuentas realizada correctamente.";
+            return RedirectToAction(nameof(Create));
+        }
+    }
+}

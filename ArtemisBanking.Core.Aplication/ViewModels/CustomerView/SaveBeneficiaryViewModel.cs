@@ -6,6 +6,6 @@ namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
     {
         [Required(ErrorMessage = "Debes ingresar un número de cuenta.")]
         [Display(Name = "Número de cuenta")]
-        public string BeneficiaryAccountNumber { get; set; } = string.Empty;
+        public string? BeneficiaryAccountNumber { get; set; } 
     }
 }
