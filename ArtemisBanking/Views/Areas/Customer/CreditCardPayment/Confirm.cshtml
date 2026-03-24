@@ -1,0 +1,91 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerCreditCardPaymentViewModel
+
+@{
+    ViewData["Title"] = "Confirmar Pago de Tarjeta";
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Customer"
+       asp-controller="CreditCardPayment"
+       asp-action="Create"
+       class="btn btn-sm btn-light"
+       style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Confirmar Pago de Tarjeta</h5>
+        <small class="text-muted">Verifica la información antes de completar el pago</small>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check" style="color:#c9a84c"></i>
+                Confirmación del Pago
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Cuenta de origen</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.OriginAccountNumber</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Tarjeta</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.CreditCardNumber</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Monto</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.Amount.ToString("C")</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Deuda actual</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.CurrentDebit.ToString("C")</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Límite de crédito</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.CreditLimit.ToString("C")</div>
+                        </div>
+                    </div>
+                </div>
+
+                <form asp-area="Customer"
+                      asp-controller="CreditCardPayment"
+                      asp-action="Confirm"
+                      method="post">
+                    @Html.AntiForgeryToken()
+
+                    <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid #f1f5f9;">
+                        <a asp-area="Customer"
+                           asp-controller="CreditCardPayment"
+                           asp-action="Create"
+                           class="btn btn-light"
+                           style="border-radius:8px;">
+                            Cancelar
+                        </a>
+
+                        <button type="submit"
+                                class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check2-circle me-1"></i> Confirmar Pago
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

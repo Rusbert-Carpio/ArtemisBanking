@@ -1,0 +1,103 @@
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerLoanDetailViewModel
+
+@{
+    ViewData["Title"] = "Detalle de Préstamo";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Detalle de Préstamo</h2>
+            <p class="text-muted mb-0">Consulta el estado general y las cuotas de tu préstamo.</p>
+        </div>
+        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
+            Volver
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Información general</h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <strong>Número:</strong>
+                    <div>@Model.Loan.LoanNumber</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Capital:</strong>
+                    <div>@Model.Loan.Capital.ToString("C")</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Pago mensual:</strong>
+                    <div>@Model.Loan.MonthlyMayment.ToString("C")</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Tasa:</strong>
+                    <div>@Model.Loan.InterestRate %</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Plazo:</strong>
+                    <div>@Model.Loan.TermInMonths meses</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Total a pagar:</strong>
+                    <div>@Model.Loan.TotalAmountToPay.ToString("C")</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Cuotas pagadas:</strong>
+                    <div>@Model.Loan.PaidInstallments / @Model.Loan.TotalInstallments</div>
+                </div>
+                <div class="col-md-3">
+                    <strong>Pendiente:</strong>
+                    <div>@Model.Loan.PendingAmount.ToString("C")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">Cuotas</h5>
+        </div>
+        <div class="card-body">
+            @if (Model.Installments == null || !Model.Installments.Any())
+            {
+                <p class="text-muted mb-0">Este préstamo no posee cuotas registradas.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Vencimiento</th>
+                                <th>Monto</th>
+                                <th>Capital</th>
+                                <th>Interés</th>
+                                <th>Balance restante</th>
+                                <th>Mora</th>
+                                <th>Pagada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Installments)
+                            {
+                                <tr>
+                                    <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.PaymentAmount.ToString("C")</td>
+                                    <td>@item.PrincipalPaid.ToString("C")</td>
+                                    <td>@item.InterestPaid.ToString("C")</td>
+                                    <td>@item.BalanceAfter.ToString("C")</td>
+                                    <td>@(item.IsLate ? "Sí" : "No")</td>
+                                    <td>@(item.IsPaid ? "Sí" : "No")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

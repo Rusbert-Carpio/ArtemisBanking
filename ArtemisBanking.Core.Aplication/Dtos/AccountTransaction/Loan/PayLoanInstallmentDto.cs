@@ -14,5 +14,7 @@ namespace ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan
 
         [Required]
         public required decimal amount { get; set; }
+        public string? TellerId { get; set; }
+
     }
 }

@@ -1,4 +1,5 @@
-﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
+﻿using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using ArtemisBanking.Core.Domain.Entities;
 using ArtemisBanking.Core.Domain.SharedInterfaces;
@@ -8,14 +9,25 @@ namespace ArtemisBanking.Core.Aplication.Services
     public class CustomerDashboardService : ICustomerDashboardService
     {
         private readonly IRepositoryFactory _repositoryFactory;
+        private readonly IApplicationUserService _applicationUserService;
 
-        public CustomerDashboardService(IRepositoryFactory repositoryFactory)
+        public CustomerDashboardService(
+            IRepositoryFactory repositoryFactory,
+            IApplicationUserService applicationUserService)
         {
             _repositoryFactory = repositoryFactory;
+            _applicationUserService = applicationUserService;
         }
 
-        public async Task<CustomerDashboardViewModel> GetDashboardAsync(string customerId)
+        public async Task<CustomerDashboardViewModel?> GetDashboardAsync()
         {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+
             var savingAccountRepo = _repositoryFactory.GetRepository<SavingAccount>();
             var loanRepo = _repositoryFactory.GetRepository<Loan>();
             var installmentRepo = _repositoryFactory.GetRepository<LoanInstallment>();
@@ -38,7 +50,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     AccountType = a.AccountType.ToString(),
                     Status = a.Status.ToString(),
                     IsActive = a.IsActive
-                }).ToList();
+                })
+                .ToList();
 
             var customerLoans = loans
                 .Where(l => !l.IsDeleted && l.CustomerId == customerId)
@@ -61,7 +74,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                         Id = l.Id,
                         LoanNumber = l.LoanNumber,
                         Capital = l.Capital,
-                        MonthlyPayment = l.MonthlyMayment,
+                        MonthlyMayment = l.MonthlyMayment,
                         TermInMonths = l.TermInMonths,
                         InterestRate = l.InterestRate,
                         TotalAmountToPay = l.TotalAmountToPay,
@@ -71,7 +84,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                         PendingAmount = pendingAmount,
                         IsOverdue = isOverdue
                     };
-                }).ToList();
+                })
+                .ToList();
 
             var customerCreditCards = creditCards
                 .Where(c => !c.IsDeleted && c.CustomerId == customerId)
@@ -82,7 +96,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     CreditLimit = c.CreditLimit,
                     CurrentDebit = c.CurrentDebit,
                     ExpirationDate = c.ExpirationDate
-                }).ToList();
+                })
+                .ToList();
 
             return new CustomerDashboardViewModel
             {
@@ -92,7 +107,88 @@ namespace ArtemisBanking.Core.Aplication.Services
             };
         }
 
-        public async Task<List<CustomerAccountTransactionViewModel>> GetAccountTransactionsAsync(int savingAccountId, string customerId)
+        public async Task<CustomerAccountDetailViewModel?> GetAccountDetailAsync(int savingAccountId)
+        {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+            var dashboard = await GetDashboardAsync();
+
+            if (dashboard == null)
+                return null;
+
+            var account = dashboard.SavingAccounts.FirstOrDefault(x => x.Id == savingAccountId);
+
+            if (account == null)
+                return null;
+
+            var transactions = await GetAccountTransactionsAsync(savingAccountId, customerId);
+
+            return new CustomerAccountDetailViewModel
+            {
+                Account = account,
+                Transactions = transactions
+            };
+        }
+
+        public async Task<CustomerLoanDetailViewModel?> GetLoanDetailAsync(int loanId)
+        {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+            var dashboard = await GetDashboardAsync();
+
+            if (dashboard == null)
+                return null;
+
+            var loan = dashboard.Loans.FirstOrDefault(x => x.Id == loanId);
+
+            if (loan == null)
+                return null;
+
+            var installments = await GetLoanInstallmentsAsync(loanId, customerId);
+
+            return new CustomerLoanDetailViewModel
+            {
+                Loan = loan,
+                Installments = installments
+            };
+        }
+
+        public async Task<CustomerCreditCardDetailViewModel?> GetCreditCardDetailAsync(int creditCardId)
+        {
+            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
+
+            if (loggedUser == null)
+                return null;
+
+            var customerId = loggedUser.Id;
+            var dashboard = await GetDashboardAsync();
+
+            if (dashboard == null)
+                return null;
+
+            var creditCard = dashboard.CreditCards.FirstOrDefault(x => x.Id == creditCardId);
+
+            if (creditCard == null)
+                return null;
+
+            var transactions = await GetCreditCardTransactionsAsync(creditCardId, customerId);
+
+            return new CustomerCreditCardDetailViewModel
+            {
+                CreditCard = creditCard,
+                Transactions = transactions
+            };
+        }
+
+        private async Task<List<CustomerAccountTransactionViewModel>> GetAccountTransactionsAsync(int savingAccountId, string customerId)
         {
             var accountRepo = _repositoryFactory.GetRepository<SavingAccount>();
             var transactionRepo = _repositoryFactory.GetRepository<AccountTransaction>();
@@ -119,12 +215,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Amount = t.Amount,
                     TransactionType = t.OperationType.ToString(),
                     Status = t.Status.ToString(),
-                    OriginAccount = t.OriginId.ToString() ?? "",
-                    DestinationAccount = t.DestinationAccountId.ToString() ?? ""
-                }).ToList();
+                    OriginAccount = t.Origin ?? string.Empty,
+                    DestinationAccount = t.Beneficiary ?? string.Empty
+                })
+                .ToList();
         }
 
-        public async Task<List<CustomerLoanInstallmentViewModel>> GetLoanInstallmentsAsync(int loanId, string customerId)
+        private async Task<List<CustomerLoanInstallmentViewModel>> GetLoanInstallmentsAsync(int loanId, string customerId)
         {
             var loanRepo = _repositoryFactory.GetRepository<Loan>();
             var installmentRepo = _repositoryFactory.GetRepository<LoanInstallment>();
@@ -152,10 +249,11 @@ namespace ArtemisBanking.Core.Aplication.Services
                     BalanceAfter = i.BalanceAfter,
                     IsLate = i.IsLate,
                     IsPaid = i.IsPaid
-                }).ToList();
+                })
+                .ToList();
         }
 
-        public async Task<List<CustomerCreditCardTransactionViewModel>> GetCreditCardTransactionsAsync(int creditCardId, string customerId)
+        private async Task<List<CustomerCreditCardTransactionViewModel>> GetCreditCardTransactionsAsync(int creditCardId, string customerId)
         {
             var creditCardRepo = _repositoryFactory.GetRepository<CreditCard>();
             var transactionRepo = _repositoryFactory.GetRepository<CreditCardTransaction>();
@@ -181,7 +279,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Commerce = t.Commerce,
                     Type = t.Type!.ToString(),
                     Status = t.Status!.ToString()
-                }).ToList();
+                })
+                .ToList();
         }
     }
 }
