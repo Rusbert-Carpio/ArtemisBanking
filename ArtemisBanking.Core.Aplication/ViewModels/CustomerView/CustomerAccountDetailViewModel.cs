@@ -2,7 +2,7 @@
 {
     public class CustomerAccountDetailViewModel
     {
-        public CustomerSavingAccountViewModel Account { get; set; }
-        public List<CustomerAccountTransactionViewModel> Transactions { get; set; }
+        public CustomerSavingAccountViewModel Account { get; set; } = new();
+        public List<CustomerAccountTransactionViewModel> Transactions { get; set; } = new();
     }
 }

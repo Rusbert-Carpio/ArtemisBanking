@@ -1,8 +1,7 @@
 ﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerLoanPaymentViewModel
 
 @{
-    ViewData["Title"] = "Confirmar Pago Préstamo";
-    var effectiveAmount = Model.Amount > Model.PendingAmount ? Model.PendingAmount : Model.Amount;
+    ViewData["Title"] = "Confirmar Pago de Préstamo";
 }
 
 <div class="d-flex align-items-center gap-2 mb-4">
@@ -15,38 +14,80 @@
     </a>
     <div>
         <h5 class="fw-bold mb-0" style="color:#0f2847">Confirmar Pago de Préstamo</h5>
-        <small class="text-muted">Verifica la información antes de completar la operación</small>
+        <small class="text-muted">Verifica la información antes de completar el pago</small>
     </div>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-lg-7">
+    <div class="col-lg-8">
         <div class="card">
             <div class="card-header d-flex align-items-center gap-2">
                 <i class="bi bi-shield-check" style="color:#c9a84c"></i>
-                Resumen del pago
+                Confirmación del Pago
             </div>
             <div class="card-body p-4">
                 <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Cuenta origen</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.OriginAccountNumber</div>
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Cuenta de origen</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.OriginAccountNumber</div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Préstamo</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.LoanNumber</div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Préstamo</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.LoanNumber</div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Monto pendiente</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.PendingAmount.ToString("C")</div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Monto</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.Amount.ToString("C")</div>
+                        </div>
                     </div>
+
                     <div class="col-md-6">
-                        <small class="text-muted d-block">Cuota mensual</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.MonthlyPayment.ToString("C")</div>
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Capital</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.Capital.ToString("C")</div>
+                        </div>
                     </div>
-                    <div class="col-md-12">
-                        <small class="text-muted d-block">Monto que se aplicará</small>
-                        <div class="fw-semibold" style="color:#0f2847">@effectiveAmount.ToString("C")</div>
+
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Cuota mensual</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.MonthlyMayment.ToString("C")</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Plazo</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.TermInMonths meses</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Interés</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.InterestRate %</div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Estado</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.LoanStatus</div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Total a pagar</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.TotalAmountToPay.ToString("C")</div>
+                        </div>
                     </div>
                 </div>
 

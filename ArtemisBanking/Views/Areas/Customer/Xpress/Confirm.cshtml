@@ -1,59 +1,70 @@
-﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerExpressTransferViewModel
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerXpressTransferViewModel
 
 @{
-    ViewData["Title"] = "Confirmar Transferencia Express";
+    ViewData["Title"] = "Confirmar Transferencia Xpress";
 }
 
 <div class="d-flex align-items-center gap-2 mb-4">
     <a asp-area="Customer"
-       asp-controller="Express"
+       asp-controller="Xpress"
        asp-action="Create"
        class="btn btn-sm btn-light"
        style="border-radius:8px;">
         <i class="bi bi-arrow-left"></i>
     </a>
     <div>
-        <h5 class="fw-bold mb-0" style="color:#0f2847">Confirmar Transferencia Express</h5>
-        <small class="text-muted">Verifica la información antes de completar la operación</small>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Confirmar Transferencia Xpress</h5>
+        <small class="text-muted">Revisa los datos antes de procesar la operación.</small>
     </div>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-lg-7">
+    <div class="col-lg-8">
         <div class="card">
             <div class="card-header d-flex align-items-center gap-2">
                 <i class="bi bi-shield-check" style="color:#c9a84c"></i>
-                Resumen de la transferencia
+                Confirmación de la Transferencia
             </div>
             <div class="card-body p-4">
                 <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Cuenta origen</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.OriginAccountNumber</div>
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Cuenta origen</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.OriginAccountNumber</div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Cuenta destino</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.DestinationAccountNumber</div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Cuenta destino</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.DestinationAccountNumber</div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Titular destino</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.DestinationAccountHolder</div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Monto</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.Amount.ToString("C")</div>
+                        </div>
                     </div>
-                    <div class="col-md-6">
-                        <small class="text-muted d-block">Monto</small>
-                        <div class="fw-semibold" style="color:#0f2847">@Model.Amount.ToString("C")</div>
+
+                    <div class="col-12">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Titular destino</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.DestinationAccountHolder</div>
+                        </div>
                     </div>
                 </div>
 
                 <form asp-area="Customer"
-                      asp-controller="Express"
+                      asp-controller="Xpress"
                       asp-action="Confirm"
                       method="post">
                     @Html.AntiForgeryToken()
 
                     <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid #f1f5f9;">
                         <a asp-area="Customer"
-                           asp-controller="Express"
+                           asp-controller="Xpress"
                            asp-action="Create"
                            class="btn btn-light"
                            style="border-radius:8px;">

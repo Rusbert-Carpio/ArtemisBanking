@@ -50,7 +50,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     AccountType = a.AccountType.ToString(),
                     Status = a.Status.ToString(),
                     IsActive = a.IsActive
-                }).ToList();
+                })
+                .ToList();
 
             var customerLoans = loans
                 .Where(l => !l.IsDeleted && l.CustomerId == customerId)
@@ -73,7 +74,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                         Id = l.Id,
                         LoanNumber = l.LoanNumber,
                         Capital = l.Capital,
-                        MonthlyPayment = l.MonthlyMayment,
+                        MonthlyMayment = l.MonthlyMayment,
                         TermInMonths = l.TermInMonths,
                         InterestRate = l.InterestRate,
                         TotalAmountToPay = l.TotalAmountToPay,
@@ -83,7 +84,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                         PendingAmount = pendingAmount,
                         IsOverdue = isOverdue
                     };
-                }).ToList();
+                })
+                .ToList();
 
             var customerCreditCards = creditCards
                 .Where(c => !c.IsDeleted && c.CustomerId == customerId)
@@ -94,7 +96,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     CreditLimit = c.CreditLimit,
                     CurrentDebit = c.CurrentDebit,
                     ExpirationDate = c.ExpirationDate
-                }).ToList();
+                })
+                .ToList();
 
             return new CustomerDashboardViewModel
             {
@@ -112,12 +115,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return null;
 
             var customerId = loggedUser.Id;
-
             var dashboard = await GetDashboardAsync();
+
             if (dashboard == null)
                 return null;
 
             var account = dashboard.SavingAccounts.FirstOrDefault(x => x.Id == savingAccountId);
+
             if (account == null)
                 return null;
 
@@ -138,12 +142,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return null;
 
             var customerId = loggedUser.Id;
-
             var dashboard = await GetDashboardAsync();
+
             if (dashboard == null)
                 return null;
 
             var loan = dashboard.Loans.FirstOrDefault(x => x.Id == loanId);
+
             if (loan == null)
                 return null;
 
@@ -164,12 +169,13 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return null;
 
             var customerId = loggedUser.Id;
-
             var dashboard = await GetDashboardAsync();
+
             if (dashboard == null)
                 return null;
 
             var creditCard = dashboard.CreditCards.FirstOrDefault(x => x.Id == creditCardId);
+
             if (creditCard == null)
                 return null;
 
@@ -209,9 +215,10 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Amount = t.Amount,
                     TransactionType = t.OperationType.ToString(),
                     Status = t.Status.ToString(),
-                    OriginAccount = t.Origin ?? "",
-                    DestinationAccount = t.Beneficiary ?? ""
-                }).ToList();
+                    OriginAccount = t.Origin ?? string.Empty,
+                    DestinationAccount = t.Beneficiary ?? string.Empty
+                })
+                .ToList();
         }
 
         private async Task<List<CustomerLoanInstallmentViewModel>> GetLoanInstallmentsAsync(int loanId, string customerId)
@@ -242,7 +249,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     BalanceAfter = i.BalanceAfter,
                     IsLate = i.IsLate,
                     IsPaid = i.IsPaid
-                }).ToList();
+                })
+                .ToList();
         }
 
         private async Task<List<CustomerCreditCardTransactionViewModel>> GetCreditCardTransactionsAsync(int creditCardId, string customerId)
@@ -271,7 +279,8 @@ namespace ArtemisBanking.Core.Aplication.Services
                     Commerce = t.Commerce,
                     Type = t.Type!.ToString(),
                     Status = t.Status!.ToString()
-                }).ToList();
+                })
+                .ToList();
         }
     }
 }

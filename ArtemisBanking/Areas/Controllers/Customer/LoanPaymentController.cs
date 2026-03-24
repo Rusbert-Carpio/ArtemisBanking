@@ -1,10 +1,7 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.Loan;
-using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Interfaces.Services;
+﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ArtemisBanking.Areas.Controllers.Customer
 {
@@ -12,21 +9,14 @@ namespace ArtemisBanking.Areas.Controllers.Customer
     [Authorize(Roles = "Customer")]
     public class LoanPaymentController : Controller
     {
-        private readonly IApplicationUserService _applicationUserService;
-        private readonly ICustomerDashboardService _customerDashboardService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly ICustomerLoanPaymentService _customerLoanPaymentService;
 
         private const string CreateView = "~/Views/Areas/Customer/LoanPayment/Create.cshtml";
         private const string ConfirmView = "~/Views/Areas/Customer/LoanPayment/Confirm.cshtml";
 
-        public LoanPaymentController(
-            IApplicationUserService applicationUserService,
-            ICustomerDashboardService customerDashboardService,
-            IAccountTransactionService accountTransactionService)
+        public LoanPaymentController(ICustomerLoanPaymentService customerLoanPaymentService)
         {
-            _applicationUserService = applicationUserService;
-            _customerDashboardService = customerDashboardService;
-            _accountTransactionService = accountTransactionService;
+            _customerLoanPaymentService = customerLoanPaymentService;
         }
 
         [HttpGet]
@@ -34,12 +24,10 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Pago de Préstamo";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
+            var vm = await _customerLoanPaymentService.GetCreateViewModelAsync();
 
-            var vm = new CustomerLoanPaymentViewModel();
-            await LoadDropdowns(vm);
+            if (vm == null)
+                return RedirectToAction("Logout", "Login", new { area = "" });
 
             return View(CreateView, vm);
         }
@@ -50,53 +38,51 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         {
             ViewData["Title"] = "Pago de Préstamo";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
-
             if (!ModelState.IsValid)
             {
-                await LoadDropdowns(vm);
+                await _customerLoanPaymentService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            var dto = new PayInstallmentDto
-            {
-                OriginAccountNumber = vm.OriginAccountNumber,
-                loanNumber = vm.LoanNumber,
-                amount = vm.Amount,
-                TellerId = loggedUser.Id
-            };
+            var result = await _customerLoanPaymentService.ValidateAsync(vm);
 
-            var validation = await _accountTransactionService.ValidateLoanPayment(dto);
-
-            if (!validation.Success)
+            if (!result.Success || result.Data == null)
             {
-                foreach (var message in validation.Messages)
+                foreach (var message in result.Messages)
                     ModelState.AddModelError(string.Empty, message);
 
-                await LoadDropdowns(vm);
+                await _customerLoanPaymentService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            TempData["OriginAccountNumber"] = vm.OriginAccountNumber;
-            TempData["LoanNumber"] = vm.LoanNumber;
-            TempData["Amount"] = vm.Amount.ToString();
+            TempData["OriginAccountNumber"] = result.Data.OriginAccountNumber;
+            TempData["LoanNumber"] = result.Data.LoanNumber;
+            TempData["Amount"] = result.Data.Amount.ToString();
+            TempData["Capital"] = result.Data.Capital.ToString();
+            TempData["MonthlyMayment"] = result.Data.MonthlyMayment.ToString();
+            TempData["TermInMonths"] = result.Data.TermInMonths.ToString();
+            TempData["InterestRate"] = result.Data.InterestRate.ToString();
+            TempData["TotalAmountToPay"] = result.Data.TotalAmountToPay.ToString();
+            TempData["LoanStatus"] = result.Data.LoanStatus;
 
-            return View(ConfirmView, vm);
+            return View(ConfirmView, result.Data);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirm()
         {
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
+            ViewData["Title"] = "Confirmar Pago de Préstamo";
 
             var originAccountNumber = TempData["OriginAccountNumber"]?.ToString();
             var loanNumber = TempData["LoanNumber"]?.ToString();
             var amountText = TempData["Amount"]?.ToString();
+            var capitalText = TempData["Capital"]?.ToString();
+            var monthlyMaymentText = TempData["MonthlyMayment"]?.ToString();
+            var termInMonthsText = TempData["TermInMonths"]?.ToString();
+            var interestRateText = TempData["InterestRate"]?.ToString();
+            var totalAmountToPayText = TempData["TotalAmountToPay"]?.ToString();
+            var loanStatus = TempData["LoanStatus"]?.ToString();
 
             if (string.IsNullOrWhiteSpace(originAccountNumber) ||
                 string.IsNullOrWhiteSpace(loanNumber) ||
@@ -107,46 +93,29 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return RedirectToAction(nameof(Create));
             }
 
-            var dto = new PayInstallmentDto
+            var vm = new CustomerLoanPaymentViewModel
             {
                 OriginAccountNumber = originAccountNumber,
-                loanNumber = loanNumber,
-                amount = amount,
-                TellerId = loggedUser.Id
+                LoanNumber = loanNumber,
+                Amount = amount,
+                Capital = decimal.TryParse(capitalText, out decimal capital) ? capital : 0,
+                MonthlyMayment = decimal.TryParse(monthlyMaymentText, out decimal monthlyMayment) ? monthlyMayment : 0,
+                TermInMonths = int.TryParse(termInMonthsText, out int termInMonths) ? termInMonths : 0,
+                InterestRate = decimal.TryParse(interestRateText, out decimal interestRate) ? interestRate : 0,
+                TotalAmountToPay = decimal.TryParse(totalAmountToPayText, out decimal totalAmountToPay) ? totalAmountToPay : 0,
+                LoanStatus = loanStatus ?? string.Empty
             };
 
-            var result = await _accountTransactionService.PayLoanAsync(dto);
+            var result = await _customerLoanPaymentService.ConfirmAsync(vm);
 
             if (!result.Success)
             {
-                TempData["ErrorMessage"] = result.Messages.FirstOrDefault() ?? "No se pudo completar el pago.";
+                TempData["ErrorMessage"] = result.Messages.FirstOrDefault() ?? "No se pudo completar el pago del préstamo.";
                 return RedirectToAction(nameof(Create));
             }
 
             TempData["SuccessMessage"] = "Pago de préstamo realizado correctamente.";
             return RedirectToAction(nameof(Create));
-        }
-
-        private async Task LoadDropdowns(CustomerLoanPaymentViewModel vm)
-        {
-            var dashboard = await _customerDashboardService.GetDashboardAsync();
-
-            vm.OriginAccounts = dashboard.SavingAccounts
-                .Where(a => a.IsActive)
-                .Select(a => new SelectListItem
-                {
-                    Value = a.AccountId.ToString(),
-                    Text = $"{a.AccountId} - Balance: {a.Balance:C}"
-                })
-                .ToList();
-
-            vm.Loans = dashboard.Loans
-                .Select(l => new SelectListItem
-                {
-                    Value = l.LoanNumber,
-                    Text = $"{l.LoanNumber} - Pendiente: {l.PendingAmount:C}"
-                })
-                .ToList();
         }
     }
 }

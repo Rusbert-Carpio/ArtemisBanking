@@ -1,7 +1,7 @@
 ﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerCreditCardPaymentViewModel
 
 @{
-    ViewData["Title"] = "Pago Tarjeta de Crédito";
+    ViewData["Title"] = "Pago de Tarjeta";
 }
 
 <div class="d-flex align-items-center gap-2 mb-4">
@@ -14,7 +14,7 @@
     </a>
     <div>
         <h5 class="fw-bold mb-0" style="color:#0f2847">Pago de Tarjeta de Crédito</h5>
-        <small class="text-muted">Realiza pagos a tus tarjetas desde una cuenta de ahorro</small>
+        <small class="text-muted">Realiza pagos a tus tarjetas desde una cuenta propia</small>
     </div>
 </div>
 
@@ -41,7 +41,7 @@
         <div class="card">
             <div class="card-header d-flex align-items-center gap-2">
                 <i class="bi bi-credit-card-2-front" style="color:#c9a84c"></i>
-                Registrar pago
+                Registrar Pago
             </div>
             <div class="card-body p-4">
 
@@ -65,8 +65,7 @@
                     @Html.AntiForgeryToken()
 
                     <div class="mb-4">
-                        <label asp-for="OriginAccountNumber"
-                               class="form-label fw-semibold"
+                        <label asp-for="OriginAccountNumber" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
                         <select asp-for="OriginAccountNumber" asp-items="Model.OriginAccounts" class="form-select" style="border-radius:8px;">
                             <option value="">Seleccione una cuenta</option>
@@ -75,8 +74,7 @@
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="CreditCardNumber"
-                               class="form-label fw-semibold"
+                        <label asp-for="CreditCardNumber" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
                         <select asp-for="CreditCardNumber" asp-items="Model.CreditCards" class="form-select" style="border-radius:8px;">
                             <option value="">Seleccione una tarjeta</option>
@@ -85,10 +83,9 @@
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="Amount"
-                               class="form-label fw-semibold"
+                        <label asp-for="Amount" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
-                        <input asp-for="Amount" class="form-control" style="border-radius:8px;" placeholder="Ej: 2500.00" />
+                        <input asp-for="Amount" class="form-control" placeholder="Ej: 1500.00" style="border-radius:8px;" />
                         <span asp-validation-for="Amount" class="text-danger small"></span>
                     </div>
 
@@ -112,3 +109,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,7 +1,7 @@
-﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerExpressTransferViewModel
+﻿@model ArtemisBanking.Core.Aplication.ViewModels.CustomerView.CustomerXpressTransferViewModel
 
 @{
-    ViewData["Title"] = "Transferencia Express";
+    ViewData["Title"] = "Transferencia Xpress";
 }
 
 <div class="d-flex align-items-center gap-2 mb-4">
@@ -13,8 +13,8 @@
         <i class="bi bi-arrow-left"></i>
     </a>
     <div>
-        <h5 class="fw-bold mb-0" style="color:#0f2847">Transferencia Express</h5>
-        <small class="text-muted">Envía dinero rápidamente a una cuenta sin registrarla como beneficiario</small>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Transferencia Xpress</h5>
+        <small class="text-muted">Envía dinero rápidamente a una cuenta no registrada como beneficiario.</small>
     </div>
 </div>
 
@@ -41,7 +41,7 @@
         <div class="card">
             <div class="card-header d-flex align-items-center gap-2">
                 <i class="bi bi-lightning-charge" style="color:#c9a84c"></i>
-                Registrar transferencia express
+                Registrar Transferencia Xpress
             </div>
             <div class="card-body p-4">
 
@@ -59,14 +59,13 @@
                 }
 
                 <form asp-area="Customer"
-                      asp-controller="Express"
+                      asp-controller="Xpress"
                       asp-action="Create"
                       method="post">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-4">
-                        <label asp-for="OriginAccountNumber"
-                               class="form-label fw-semibold"
+                        <label asp-for="OriginAccountNumber" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
                         <select asp-for="OriginAccountNumber" asp-items="Model.OriginAccounts" class="form-select" style="border-radius:8px;">
                             <option value="">Seleccione una cuenta</option>
@@ -75,18 +74,16 @@
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="DestinationAccountNumber"
-                               class="form-label fw-semibold"
+                        <label asp-for="DestinationAccountNumber" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
-                        <input asp-for="DestinationAccountNumber" class="form-control" style="border-radius:8px;" placeholder="Ej: 123456789" />
+                        <input asp-for="DestinationAccountNumber" class="form-control" style="border-radius:8px;" />
                         <span asp-validation-for="DestinationAccountNumber" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="Amount"
-                               class="form-label fw-semibold"
+                        <label asp-for="Amount" class="form-label fw-semibold"
                                style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;"></label>
-                        <input asp-for="Amount" class="form-control" style="border-radius:8px;" placeholder="Ej: 750.00" />
+                        <input asp-for="Amount" class="form-control" style="border-radius:8px;" />
                         <span asp-validation-for="Amount" class="text-danger small"></span>
                     </div>
 
@@ -110,3 +107,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

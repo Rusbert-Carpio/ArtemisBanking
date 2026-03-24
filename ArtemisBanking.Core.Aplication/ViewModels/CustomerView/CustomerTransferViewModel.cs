@@ -1,13 +1,14 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.ComponentModel.DataAnnotations;
 
 namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
 {
     public class CustomerTransferViewModel
     {
-        [Required(ErrorMessage = "Debes seleccionar una cuenta origen.")]
-        [Display(Name = "Cuenta origen")]
-        public string? OriginAccountNumber { get; set; }
+        [Required(ErrorMessage = "Debes seleccionar una cuenta de origen.")]
+        [Display(Name = "Cuenta de origen")]
+        public string OriginAccountNumber { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Debes seleccionar un beneficiario.")]
         [Display(Name = "Beneficiario")]
@@ -18,10 +19,13 @@ namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
         [Display(Name = "Monto")]
         public decimal Amount { get; set; }
 
-        public string? DestinationAccountNumber { get; set; }
-        public string? BeneficiaryName { get; set; }
+        public string DestinationAccountNumber { get; set; } = string.Empty;
+        public string BeneficiaryName { get; set; } = string.Empty;
 
-        public List<SelectListItem>? OriginAccounts { get; set; }
-        public List<SelectListItem>? Beneficiaries { get; set; }
+        [ValidateNever]
+        public List<SelectListItem> OriginAccounts { get; set; } = new();
+
+        [ValidateNever]
+        public List<SelectListItem> Beneficiaries { get; set; } = new();
     }
 }

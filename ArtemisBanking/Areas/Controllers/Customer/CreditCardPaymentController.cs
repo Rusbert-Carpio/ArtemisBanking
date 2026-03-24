@@ -1,10 +1,7 @@
-﻿using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.CreditCard;
-using ArtemisBanking.Core.Aplication.Interfaces;
-using ArtemisBanking.Core.Aplication.Interfaces.Services;
+﻿using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace ArtemisBanking.Areas.Controllers.Customer
 {
@@ -12,34 +9,25 @@ namespace ArtemisBanking.Areas.Controllers.Customer
     [Authorize(Roles = "Customer")]
     public class CreditCardPaymentController : Controller
     {
-        private readonly IApplicationUserService _applicationUserService;
-        private readonly ICustomerDashboardService _customerDashboardService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly ICustomerCreditCardPaymentService _customerCreditCardPaymentService;
 
         private const string CreateView = "~/Views/Areas/Customer/CreditCardPayment/Create.cshtml";
         private const string ConfirmView = "~/Views/Areas/Customer/CreditCardPayment/Confirm.cshtml";
 
-        public CreditCardPaymentController(
-            IApplicationUserService applicationUserService,
-            ICustomerDashboardService customerDashboardService,
-            IAccountTransactionService accountTransactionService)
+        public CreditCardPaymentController(ICustomerCreditCardPaymentService customerCreditCardPaymentService)
         {
-            _applicationUserService = applicationUserService;
-            _customerDashboardService = customerDashboardService;
-            _accountTransactionService = accountTransactionService;
+            _customerCreditCardPaymentService = customerCreditCardPaymentService;
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            ViewData["Title"] = "Pago Tarjeta de Crédito";
+            ViewData["Title"] = "Pago de Tarjeta";
 
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
+            var vm = await _customerCreditCardPaymentService.GetCreateViewModelAsync();
+
+            if (vm == null)
                 return RedirectToAction("Logout", "Login", new { area = "" });
-
-            var vm = new CustomerCreditCardPaymentViewModel();
-            await LoadDropdowns(vm);
 
             return View(CreateView, vm);
         }
@@ -48,60 +36,47 @@ namespace ArtemisBanking.Areas.Controllers.Customer
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(CustomerCreditCardPaymentViewModel vm)
         {
-            ViewData["Title"] = "Pago Tarjeta de Crédito";
-
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
+            ViewData["Title"] = "Pago de Tarjeta";
 
             if (!ModelState.IsValid)
             {
-                await LoadDropdowns(vm);
+                await _customerCreditCardPaymentService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            var dto = new PayCreditCardDto
-            {
-                OriginAccountNumber = vm.OriginAccountNumber,
-                CreditCardNumber = vm.CreditCardNumber,
-                Amount = vm.Amount,
-                TellerId = loggedUser.Id
-            };
+            var result = await _customerCreditCardPaymentService.ValidateAsync(vm);
 
-            var validation = await _accountTransactionService.ValidateCreditCardPayment(dto);
-
-            if (!validation.Success || validation.Data == null)
+            if (!result.Success || result.Data == null)
             {
-                foreach (var message in validation.Messages)
+                foreach (var message in result.Messages)
                     ModelState.AddModelError(string.Empty, message);
 
-                await LoadDropdowns(vm);
+                await _customerCreditCardPaymentService.PopulateOptionsAsync(vm);
                 return View(CreateView, vm);
             }
 
-            vm.CardHolderName = validation.Data.CardHolderName;
-            vm.CurrentDebt = validation.Data.CurrentDebt;
+            TempData["OriginAccountNumber"] = result.Data.OriginAccountNumber;
+            TempData["CreditCardNumber"] = result.Data.CreditCardNumber;
+            TempData["Amount"] = result.Data.Amount.ToString();
+            TempData["CurrentDebit"] = result.Data.CurrentDebit.ToString();
+            TempData["CreditLimit"] = result.Data.CreditLimit.ToString();
+            TempData["CardHolderInfo"] = result.Data.CardHolderInfo;
 
-            TempData["OriginAccountNumber"] = vm.OriginAccountNumber;
-            TempData["CreditCardNumber"] = vm.CreditCardNumber;
-            TempData["Amount"] = vm.Amount.ToString();
-            TempData["CardHolderName"] = vm.CardHolderName;
-            TempData["CurrentDebt"] = vm.CurrentDebt.ToString();
-
-            return View(ConfirmView, vm);
+            return View(ConfirmView, result.Data);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Confirm()
         {
-            var loggedUser = await _applicationUserService.GetLoggedUserAsync();
-            if (loggedUser == null)
-                return RedirectToAction("Logout", "Login", new { area = "" });
+            ViewData["Title"] = "Confirmar Pago de Tarjeta";
 
             var originAccountNumber = TempData["OriginAccountNumber"]?.ToString();
             var creditCardNumber = TempData["CreditCardNumber"]?.ToString();
             var amountText = TempData["Amount"]?.ToString();
+            var currentDebitText = TempData["CurrentDebit"]?.ToString();
+            var creditLimitText = TempData["CreditLimit"]?.ToString();
+            var cardHolderInfo = TempData["CardHolderInfo"]?.ToString();
 
             if (string.IsNullOrWhiteSpace(originAccountNumber) ||
                 string.IsNullOrWhiteSpace(creditCardNumber) ||
@@ -112,15 +87,17 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return RedirectToAction(nameof(Create));
             }
 
-            var dto = new PayCreditCardDto
+            var vm = new CustomerCreditCardPaymentViewModel
             {
                 OriginAccountNumber = originAccountNumber,
                 CreditCardNumber = creditCardNumber,
                 Amount = amount,
-                TellerId = loggedUser.Id
+                CurrentDebit = decimal.TryParse(currentDebitText, out decimal currentDebit) ? currentDebit : 0,
+                CreditLimit = decimal.TryParse(creditLimitText, out decimal creditLimit) ? creditLimit : 0,
+                CardHolderInfo = cardHolderInfo ?? string.Empty
             };
 
-            var result = await _accountTransactionService.ConfirmCreditCardPayment(dto);
+            var result = await _customerCreditCardPaymentService.ConfirmAsync(vm);
 
             if (!result.Success)
             {
@@ -130,28 +107,6 @@ namespace ArtemisBanking.Areas.Controllers.Customer
 
             TempData["SuccessMessage"] = "Pago de tarjeta realizado correctamente.";
             return RedirectToAction(nameof(Create));
-        }
-
-        private async Task LoadDropdowns(CustomerCreditCardPaymentViewModel vm)
-        {
-            var dashboard = await _customerDashboardService.GetDashboardAsync();
-
-            vm.OriginAccounts = dashboard.SavingAccounts
-                .Where(a => a.IsActive)
-                .Select(a => new SelectListItem
-                {
-                    Value = a.AccountId.ToString(),
-                    Text = $"{a.AccountId} - Balance: {a.Balance:C}"
-                })
-                .ToList();
-
-            vm.CreditCards = dashboard.CreditCards
-                .Select(c => new SelectListItem
-                {
-                    Value = c.CardNumber,
-                    Text = $"{c.CardNumber} - Deuda: {c.CurrentDebit:C}"
-                })
-                .ToList();
         }
     }
 }

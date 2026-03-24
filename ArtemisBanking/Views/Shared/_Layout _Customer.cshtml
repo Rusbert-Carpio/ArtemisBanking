@@ -6,7 +6,6 @@
     <title>@ViewData["Title"] - Artemis Banking | Customer</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-
     <style>
         :root {
             --sidebar-width: 260px;
@@ -85,7 +84,6 @@
             gap: 12px;
             color: var(--sidebar-text);
             padding: 10px 20px;
-            border-radius: 0;
             font-size: 0.875rem;
             font-weight: 500;
             text-decoration: none;
@@ -162,12 +160,6 @@
             margin: 0;
         }
 
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
         .topbar-user {
             display: flex;
             align-items: center;
@@ -224,166 +216,135 @@
             color: var(--primary);
         }
 
+        .mobile-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            font-size: 1.35rem;
+            color: var(--primary);
+        }
+
         .sidebar-overlay {
             display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(0,0,0,0.4);
-            z-index: 999;
         }
-
-        .menu-group-title {
-            color: rgba(168,187,212,0.65);
-            font-size: 0.78rem;
-            font-weight: 600;
-            padding: 10px 20px 4px;
-        }
-
-        .submenu-link {
-            display: block;
-            color: var(--sidebar-text);
-            text-decoration: none;
-            font-size: 0.84rem;
-            padding: 7px 20px 7px 52px;
-            transition: all 0.2s;
-        }
-
-            .submenu-link:hover,
-            .submenu-link.active {
-                color: #fff;
-                background: rgba(255,255,255,0.05);
-            }
 
         @@media (max-width: 991px) {
             .sidebar {
                 transform: translateX(-100%);
             }
 
-                .sidebar.open {
+                .sidebar.show {
                     transform: translateX(0);
                 }
 
-            .sidebar-overlay.open {
-                display: block;
-            }
-
             .topbar {
                 left: 0;
+                padding: 0 16px;
             }
 
             .main-content {
                 margin-left: 0;
+                padding: 20px 16px;
             }
 
-            .topbar-mobile-btn {
-                display: flex !important;
+            .mobile-toggle {
+                display: inline-flex;
             }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.35);
+                z-index: 950;
+            }
+
+                .sidebar-overlay.show {
+                    display: block;
+                }
         }
     </style>
-
-    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-
-    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand">
-            <p class="brand-name">🏦 Artemis Banking</p>
-            <p class="brand-role">Panel Cliente</p>
+            <p class="brand-name">Artemis Banking</p>
+            <p class="brand-role">Customer</p>
         </div>
 
         <nav class="sidebar-nav">
-            <p class="nav-section-label">Principal</p>
+            <div class="nav-section-label">Principal</div>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="Home"
-               asp-action="Index">
-                <i class="bi bi-house-door"></i> Home
+            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="nav-link">
+                <i class="bi bi-grid"></i>
+                <span>Mis Productos</span>
             </a>
 
-            <p class="nav-section-label">Operaciones</p>
-
-            <div class="menu-group-title">Transacciones</div>
-            <a class="submenu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Express" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="Express"
-               asp-action="Create">
-                Express
-            </a>
-            <a class="submenu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CreditCardPayment" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="CreditCardPayment"
-               asp-action="Create">
-                Tarjeta de crédito
-            </a>
-            <a class="submenu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "LoanPayment" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="LoanPayment"
-               asp-action="Create">
-                Préstamo
-            </a>
-            <a class="submenu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Beneficiary" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="Beneficiary"
-               asp-action="Index">
-                Beneficiarios
+            <a asp-area="Customer" asp-controller="Beneficiary" asp-action="Index" class="nav-link">
+                <i class="bi bi-people"></i>
+                <span>Beneficiarios</span>
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Beneficiary" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="Beneficiary"
-               asp-action="Index">
-                <i class="bi bi-people"></i> Beneficiario
+            <a asp-area="Customer" asp-controller="CreditCardPayment" asp-action="Create" class="nav-link">
+                <i class="bi bi-credit-card"></i>
+                <span>Pagar Tarjeta</span>
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CashAdvance" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="CashAdvance"
-               asp-action="Create">
-                <i class="bi bi-cash-coin"></i> Avance de efectivo
+            <a asp-area="Customer" asp-controller="CashAdvance" asp-action="Create" class="nav-link">
+                <i class="bi bi-cash"></i>
+                <span>Avance de Efectivo</span>
             </a>
 
-            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Transfer" ? "active" : "")"
-               asp-area="Customer"
-               asp-controller="Transfer"
-               asp-action="Create">
-                <i class="bi bi-arrow-left-right"></i> Transferencia
+            <a asp-area="Customer" asp-controller="Transfer" asp-action="Create" class="nav-link">
+                <i class="bi bi-arrow-left-right"></i>
+                <span>Transferencia a Beneficiario</span>
+            </a>
+
+            <a asp-area="Customer" asp-controller="LoanPayment" asp-action="Create" class="nav-link">
+                <i class="bi bi-cash-coin"></i>
+                <span>Pagar Préstamo</span>
+            </a>
+
+            <a asp-area="Customer" asp-controller="Xpress" asp-action="Create" class="nav-link">
+                <i class="bi bi-lightning-charge"></i>
+                <span>Transferencia Xpress</span>
+            </a>
+
+            <a asp-area="Customer" asp-controller="OwnTransfer" asp-action="Create" class="nav-link">
+                <i class="bi bi-shuffle"></i>
+                <span>Entre mis cuentas</span>
             </a>
         </nav>
 
         <div class="sidebar-footer">
-            <a class="nav-link" asp-controller="Login" asp-action="Logout" asp-area="">
-                <i class="bi bi-box-arrow-left"></i> Cerrar Sesión
+            <a asp-area="" asp-controller="Login" asp-action="Logout" class="nav-link">
+                <i class="bi bi-box-arrow-right"></i>
+                <span>Cerrar sesión</span>
             </a>
         </div>
     </aside>
 
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
     <header class="topbar">
         <div class="d-flex align-items-center gap-3">
-            <button class="btn btn-sm btn-light d-none topbar-mobile-btn"
-                    id="sidebarToggle" onclick="openSidebar()">
-                <i class="bi bi-list fs-5"></i>
+            <button class="mobile-toggle" id="mobileToggle" type="button">
+                <i class="bi bi-list"></i>
             </button>
 
             <div class="topbar-left">
-                <p class="page-title">@(ViewData["Title"] ?? "Home")</p>
-                <p class="page-breadcrumb">
-                    Cliente / @(ViewData["Title"] ?? "Inicio")
-                </p>
+                <p class="page-title">@ViewData["Title"]</p>
+                <p class="page-breadcrumb mb-0">Portal de clientes</p>
             </div>
         </div>
 
-        <div class="topbar-right">
-            <div class="topbar-user">
-                <div class="topbar-avatar">
-                    @(User.Identity?.Name?.Substring(0, 1).ToUpper() ?? "C")
-                </div>
-                <div class="topbar-user-info">
-                    <p class="user-name">@User.Identity?.Name</p>
-                    <p class="user-role">Cliente</p>
-                </div>
+        <div class="topbar-user">
+            <div class="topbar-avatar">
+                <i class="bi bi-person"></i>
+            </div>
+            <div class="topbar-user-info">
+                <p class="user-name">Cliente</p>
+                <p class="user-role">Customer</p>
             </div>
         </div>
     </header>
@@ -395,14 +356,22 @@
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        function openSidebar() {
-            document.getElementById('sidebar').classList.add('open');
-            document.getElementById('sidebarOverlay').classList.add('open');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const mobileToggle = document.getElementById('mobileToggle');
+
+        if (mobileToggle) {
+            mobileToggle.addEventListener('click', function () {
+                sidebar.classList.toggle('show');
+                overlay.classList.toggle('show');
+            });
         }
 
-        function closeSidebar() {
-            document.getElementById('sidebar').classList.remove('open');
-            document.getElementById('sidebarOverlay').classList.remove('open');
+        if (overlay) {
+            overlay.addEventListener('click', function () {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
+            });
         }
     </script>
 
