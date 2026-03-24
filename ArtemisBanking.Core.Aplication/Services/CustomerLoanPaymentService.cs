@@ -115,7 +115,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return result;
             }
 
-            var dto = new PayInstallmentDto
+            var dto = new PayLoanInstallmentDto
             {
                 OriginAccountNumber = vm.OriginAccountNumber,
                 loanNumber = vm.LoanNumber,
@@ -157,7 +157,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 };
             }
 
-            var dto = new PayInstallmentDto
+            var dto = new PayLoanInstallmentDto
             {
                 OriginAccountNumber = vm.OriginAccountNumber,
                 loanNumber = vm.LoanNumber,

@@ -24,5 +24,16 @@
         public int TotalActiveCreditCards { get; set; }
         public int TotalCancelledCreditCards { get; set; }
         public decimal TotalCreditDebt { get; set; }
+
+        // Transacciones
+        public int TotalTransactions { get; set; }
+        public int TodayTransactions { get; set; }
+
+        // Pagos
+        public int TotalPayments { get; set; }
+        public int TodayPayments { get; set; }
+
+        // Totales productos financieros 
+        public int TotalFinancialProducts { get; set; }
     }
 }

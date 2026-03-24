@@ -9,10 +9,10 @@ namespace ArtemisBanking.Core.Domain.Entities
         // PK
         public int Id { get; set; }
         // Properties
-        public required string Name { get; set; }
-        public required string Description { get; set; }
-        public required string Logo { get; set; } 
-        public required bool IsActive { get; set; }
+        public string? Name { get; set; }
+        public string? Description { get; set; }
+        public string? Logo { get; set; } 
+        public bool IsActive { get; set; }
         // Inherited
         public bool IsDeleted { get; set; }
         public required string CreatedById { get; set; }

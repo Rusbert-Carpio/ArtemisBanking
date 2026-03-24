@@ -1,26 +1,42 @@
-﻿using System.Security.Cryptography;
+﻿using ArtemisBanking.Core.Domain.Entities;
+using ArtemisBanking.Core.Domain.SharedInterfaces;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace InvestmentApp.Core.Application.Helpers
 {
     public static class HashHelper
     {
-        public static string ComputeSha256Hash(string password)
+        public static async Task<string> GenerateUniqueCardNumberAsync(IRepository<CreditCard> repo)
         {
-            //Create a SHA256
-            using SHA256 sha256Hash = SHA256.Create();
-            //ComputeHash
-            byte[] bytes = sha256Hash.ComputeHash(Encoding.UTF8.GetBytes(password));
+            var random = new Random();
+            string cardNumber;
 
-            //Convert byte array to a string
-            StringBuilder sb = new();
-
-            foreach (var item in bytes)
+            do
             {
-                sb.Append(item.ToString("x2"));
-            }
+                // 16 dígitos en grupos de 4
+                cardNumber = string.Concat(
+                    Enumerable.Range(0, 4)
+                        .Select(_ => random.Next(1000, 9999).ToString()));
 
-            return sb.ToString();
+                var exists = (await repo.GetAllAsync())
+                    .Any(c => c.CardNumber == cardNumber);
+
+                if (!exists) break;
+            } while (true);
+
+            return cardNumber;
+        }
+
+        public static string GenerateCvc()
+        {
+            return new Random().Next(100, 999).ToString();
+        }
+
+        public static string HashCvc(string cvc)
+        {
+            var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(cvc));
+            return Convert.ToHexString(bytes).ToLower();
         }
 
     }

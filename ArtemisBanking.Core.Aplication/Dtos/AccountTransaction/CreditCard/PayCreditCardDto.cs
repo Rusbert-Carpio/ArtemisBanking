@@ -5,6 +5,7 @@
         public required string OriginAccountNumber { get; set; }
         public required string CreditCardNumber { get; set; }
         public decimal Amount { get; set; }
-        public required string TellerId { get; set; }
+        public string? TellerId { get; set; }
+
     }
 }

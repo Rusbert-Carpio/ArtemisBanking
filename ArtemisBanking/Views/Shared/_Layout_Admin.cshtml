@@ -225,6 +225,34 @@
             z-index: 999;
         }
 
+        .filter-btn {
+            background: none;
+            border: 1px solid #e2e8f0;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .filter-btn:hover {
+                border-color: #0f2847;
+                color: #0f2847;
+            }
+
+            .filter-btn.active {
+                background: #0f2847;
+                border-color: #0f2847;
+                color: #fff;
+            }
+
+                .filter-btn.active .badge {
+                    background: rgba(255,255,255,0.2) !important;
+                    color: #fff !important;
+                }
+
         @@media (max-width: 991px) {
             .sidebar { transform: translateX(-100%); }
             .sidebar.open { transform: translateX(0); }
@@ -262,17 +290,17 @@
             </a>
 
             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Loans" ? "active" : "")"
-               asp-area="Admin" asp-controller="Loans" asp-action="Index">
+               asp-area="Admin" asp-controller="Loan" asp-action="Index">
                 <i class="bi bi-cash-stack"></i> Préstamos
             </a>
 
             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "CreditCards" ? "active" : "")"
-               asp-area="Admin" asp-controller="CreditCards" asp-action="Index">
+               asp-area="Admin" asp-controller="CreditCard" asp-action="Index">
                 <i class="bi bi-credit-card"></i> Tarjetas de Crédito
             </a>
 
             <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "SavingsAccounts" ? "active" : "")"
-               asp-area="Admin" asp-controller="SavingsAccounts" asp-action="Index">
+               asp-area="Admin" asp-controller="SavingsAccount" asp-action="Index">
                 <i class="bi bi-piggy-bank"></i> Cuentas de Ahorro
             </a>
         </nav>
@@ -329,6 +357,21 @@
             document.getElementById('sidebarOverlay').classList.remove('open');
         }
     </script>
+        <script>
+            function filtrar(btn, status) {
+                document.querySelectorAll('.filter-btn')
+                    .forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                document.querySelectorAll('tbody tr[data-status]').forEach(row => {
+                    if (status === 'all' || row.dataset.status === status) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            }
+        </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
