@@ -12,13 +12,13 @@ using Microsoft.Extensions.Logging;
 
 namespace ArtemisBanking.Core.Aplication.Services
 {
-    public class AccountTransactionService : IAccountTransactionService
+    public class AccountTransactionCustomerService : IAccountTransactionCustomerService
     {
         private readonly IRepositoryFactory _repositoryFactory;
         private readonly IApplicationUserService _userService;
-        private readonly ILogger<AccountTransactionService> _logger;
-        public AccountTransactionService(IRepositoryFactory repositoryFactory,
-            ILogger<AccountTransactionService> logger,
+        private readonly ILogger<AccountTransactionCustomerService> _logger;
+        public AccountTransactionCustomerService(IRepositoryFactory repositoryFactory,
+            ILogger<AccountTransactionCustomerService> logger,
             IApplicationUserService userService)
         {
             _repositoryFactory = repositoryFactory;

@@ -20,7 +20,7 @@ namespace ArtemisBanking.Core.Aplication
             services.AddScoped<ICustomerLoanPaymentService, CustomerLoanPaymentService>();
             services.AddScoped<ICustomerCashAdvanceService, CustomerCashAdvanceService>();
             services.AddScoped<ICustomerDashboardService, CustomerDashboardService>();
-            services.AddScoped<IAccountTransactionService, AccountTransactionService>();
+            services.AddScoped<IAccountTransactionCustomerService, AccountTransactionCustomerService>();
             services.AddScoped<ICustomerTransferService, CustomerTransferService>();
             services.AddScoped<ICustomerXpressService, CustomerXpressService>();
             #endregion

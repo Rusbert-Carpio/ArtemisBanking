@@ -14,16 +14,16 @@ namespace ArtemisBanking.Core.Aplication.Services
     {
         private readonly IRepositoryFactory _repositoryFactory;
         private readonly IApplicationUserService _applicationUserService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly IAccountTransactionCustomerService _AccountTransactionCustomerService;
 
         public CustomerXpressService(
             IRepositoryFactory repositoryFactory,
             IApplicationUserService applicationUserService,
-            IAccountTransactionService accountTransactionService)
+            IAccountTransactionCustomerService AccountTransactionCustomerService)
         {
             _repositoryFactory = repositoryFactory;
             _applicationUserService = applicationUserService;
-            _accountTransactionService = accountTransactionService;
+            _AccountTransactionCustomerService = AccountTransactionCustomerService;
         }
 
         public async Task<CustomerXpressTransferViewModel?> GetCreateViewModelAsync()
@@ -92,7 +92,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            var validation = await _accountTransactionService.ValidateThirdPartyTransfer(dto);
+            var validation = await _AccountTransactionCustomerService.ValidateThirdPartyTransfer(dto);
 
             if (!validation.Success || validation.Data == null)
             {
@@ -129,7 +129,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            return await _accountTransactionService.TransferToThirdPartyAsync(dto);
+            return await _AccountTransactionCustomerService.TransferToThirdPartyAsync(dto);
         }
     }
 }

@@ -16,16 +16,16 @@ namespace ArtemisBanking.Core.Aplication.Services
 
         private readonly IRepositoryFactory _repositoryFactory;
         private readonly IApplicationUserService _applicationUserService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly IAccountTransactionCustomerService _AccountTransactionCustomerService;
 
         public CustomerCashAdvanceService(
             IRepositoryFactory repositoryFactory,
             IApplicationUserService applicationUserService,
-            IAccountTransactionService accountTransactionService)
+            IAccountTransactionCustomerService AccountTransactionCustomerService)
         {
             _repositoryFactory = repositoryFactory;
             _applicationUserService = applicationUserService;
-            _accountTransactionService = accountTransactionService;
+            _AccountTransactionCustomerService = AccountTransactionCustomerService;
         }
 
         public async Task<CustomerCashAdvanceViewModel?> GetCreateViewModelAsync()
@@ -125,7 +125,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            var validation = await _accountTransactionService.ValidateCashAdvanceAsync(dto);
+            var validation = await _AccountTransactionCustomerService.ValidateCashAdvanceAsync(dto);
 
             if (!validation.Success || validation.Data == null)
             {
@@ -165,7 +165,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            return await _accountTransactionService.ProcessCashAdvanceAsync(dto);
+            return await _AccountTransactionCustomerService.ProcessCashAdvanceAsync(dto);
         }
     }
 }

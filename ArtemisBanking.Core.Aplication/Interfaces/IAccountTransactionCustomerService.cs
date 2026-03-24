@@ -6,7 +6,7 @@ using ArtemisBanking.Core.Aplication.Dtos.AccountTransaction.TransferToThird;
 
 namespace ArtemisBanking.Core.Aplication.Interfaces
 {
-    public interface IAccountTransactionService
+    public interface IAccountTransactionCustomerService
     {
         Task<OperationResult<bool>> ConfirmCreditCardPayment(PayCreditCardDto dto);
         Task<OperationResult<bool>> Deposit(CashTransactionDto dto);

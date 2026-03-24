@@ -14,16 +14,16 @@ namespace ArtemisBanking.Core.Aplication.Services
     {
         private readonly IRepositoryFactory _repositoryFactory;
         private readonly IApplicationUserService _applicationUserService;
-        private readonly IAccountTransactionService _accountTransactionService;
+        private readonly IAccountTransactionCustomerService _AccountTransactionCustomerService;
 
         public CustomerCreditCardPaymentService(
             IRepositoryFactory repositoryFactory,
             IApplicationUserService applicationUserService,
-            IAccountTransactionService accountTransactionService)
+            IAccountTransactionCustomerService AccountTransactionCustomerService)
         {
             _repositoryFactory = repositoryFactory;
             _applicationUserService = applicationUserService;
-            _accountTransactionService = accountTransactionService;
+            _AccountTransactionCustomerService = AccountTransactionCustomerService;
         }
 
         public async Task<CustomerCreditCardPaymentViewModel?> GetCreateViewModelAsync()
@@ -123,7 +123,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            var validation = await _accountTransactionService.ValidateCreditCardPayment(dto);
+            var validation = await _AccountTransactionCustomerService.ValidateCreditCardPayment(dto);
 
             if (!validation.Success || validation.Data == null)
             {
@@ -162,7 +162,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 TellerId = loggedUser.Id!
             };
 
-            return await _accountTransactionService.ConfirmCreditCardPayment(dto);
+            return await _AccountTransactionCustomerService.ConfirmCreditCardPayment(dto);
         }
     }
 }
