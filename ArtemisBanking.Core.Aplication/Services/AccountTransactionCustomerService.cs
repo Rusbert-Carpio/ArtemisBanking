@@ -290,39 +290,18 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 const decimal interestRate = 6.25m;
 
-                var card = await _repositoryFactory.GetRepository<CreditCard>()
-                    .Query()
-                    .FirstOrDefaultAsync(c => c.CardNumber == dto.CreditCardNumber);
-
-                var account = await _repositoryFactory.GetRepository<SavingAccount>()
-                    .Query()
-                    .FirstOrDefaultAsync(a => a.AccountId == int.Parse(dto.DestinationAccountNumber));
-
-                if (card == null)
+                if (string.IsNullOrWhiteSpace(dto.CreditCardNumber))
                 {
                     response.Success = false;
-                    response.Messages.Add("La tarjeta de crédito no existe.");
+                    response.Messages.Add("Debes seleccionar una tarjeta de crédito.");
                     return response;
                 }
 
-                if (card.Status != CreditCardStatus.Active)
+                if (string.IsNullOrWhiteSpace(dto.DestinationAccountNumber) ||
+                    !int.TryParse(dto.DestinationAccountNumber, out int destinationAccountNumber))
                 {
                     response.Success = false;
-                    response.Messages.Add("La tarjeta de crédito no está activa.");
-                    return response;
-                }
-
-                if (account == null)
-                {
-                    response.Success = false;
-                    response.Messages.Add("La cuenta destino no existe.");
-                    return response;
-                }
-
-                if (!account.IsActive)
-                {
-                    response.Success = false;
-                    response.Messages.Add("La cuenta destino no está activa.");
+                    response.Messages.Add("La cuenta destino no es válida.");
                     return response;
                 }
 
@@ -333,8 +312,50 @@ namespace ArtemisBanking.Core.Aplication.Services
                     return response;
                 }
 
+                var card = await _repositoryFactory.GetRepository<CreditCard>()
+                    .Query()
+                    .FirstOrDefaultAsync(c =>
+                        !c.IsDeleted &&
+                        c.CardNumber == dto.CreditCardNumber &&
+                        c.CustomerId == dto.TellerId);
+
+                if (card == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La tarjeta de crédito no existe o no pertenece al cliente autenticado.");
+                    return response;
+                }
+
+                if (card.Status != CreditCardStatus.Active)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La tarjeta de crédito no está activa.");
+                    return response;
+                }
+
+                var account = await _repositoryFactory.GetRepository<SavingAccount>()
+                    .Query()
+                    .FirstOrDefaultAsync(a =>
+                        !a.IsDeleted &&
+                        a.AccountId == destinationAccountNumber &&
+                        a.CustomerId == dto.TellerId);
+
+                if (account == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta destino no existe o no pertenece al cliente autenticado.");
+                    return response;
+                }
+
+                if (!account.IsActive)
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta destino no está activa.");
+                    return response;
+                }
+
                 var availableCredit = card.CreditLimit - card.CurrentDebit;
-                var interestAmount = dto.Amount * (interestRate / 100m);
+                var interestAmount = Math.Round(dto.Amount * (interestRate / 100m), 2, MidpointRounding.AwayFromZero);
                 var totalChargedToCard = dto.Amount + interestAmount;
 
                 if (totalChargedToCard > availableCredit)
@@ -351,7 +372,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 {
                     CardHolderName = customer == null
                         ? "Usuario no encontrado"
-                        : customer.FullName,
+                        : $"{customer.FirstName} {customer.LastName}".Trim(),
                     DestinationAccountNumber = dto.DestinationAccountNumber,
                     AvailableCredit = availableCredit,
                     AmountToAdvance = dto.Amount,
@@ -370,6 +391,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return response;
             }
         }
+
         public async Task<OperationResult<bool>> ProcessCashAdvanceAsync(CashAdvanceDto dto)
         {
             OperationResult<bool> response = new();
@@ -380,18 +402,36 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 if (!validation.Success || validation.Data == null)
                 {
-                    response.Success = validation.Success;
+                    response.Success = false;
                     response.Messages = validation.Messages;
                     return response;
                 }
 
-                var card = await _repositoryFactory.GetRepository<CreditCard>()
-                    .Query()
-                    .FirstOrDefaultAsync(c => c.CardNumber == dto.CreditCardNumber);
+                if (!int.TryParse(dto.DestinationAccountNumber, out int destinationAccountNumber))
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta destino no es válida.");
+                    return response;
+                }
 
-                var account = await _repositoryFactory.GetRepository<SavingAccount>()
+                var creditCardRepository = _repositoryFactory.GetRepository<CreditCard>();
+                var savingAccountRepository = _repositoryFactory.GetRepository<SavingAccount>();
+                var accountTransactionRepository = _repositoryFactory.GetRepository<AccountTransaction>();
+                var creditCardTransactionRepository = _repositoryFactory.GetRepository<CreditCardTransaction>();
+
+                var card = await creditCardRepository
                     .Query()
-                    .FirstOrDefaultAsync(a => a.AccountId == int.Parse(dto.DestinationAccountNumber));
+                    .FirstOrDefaultAsync(c =>
+                        !c.IsDeleted &&
+                        c.CardNumber == dto.CreditCardNumber &&
+                        c.CustomerId == dto.TellerId);
+
+                var account = await savingAccountRepository
+                    .Query()
+                    .FirstOrDefaultAsync(a =>
+                        !a.IsDeleted &&
+                        a.AccountId == destinationAccountNumber &&
+                        a.CustomerId == dto.TellerId);
 
                 if (card == null || account == null)
                 {
@@ -402,93 +442,129 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 var interestAmount = validation.Data.InterestAmount;
                 var totalChargedToCard = validation.Data.TotalChargedToCard;
+                var now = DateTime.Now;
 
                 card.CurrentDebit += totalChargedToCard;
                 account.Balance += dto.Amount;
 
-                await _repositoryFactory.GetRepository<CreditCard>().UpdateAsync(card);
-                await _repositoryFactory.GetRepository<SavingAccount>().UpdateAsync(account);
+                await creditCardRepository.UpdateAsync(card);
+                await savingAccountRepository.UpdateAsync(account);
 
-                AccountTransaction transaction = new()
+                AccountTransaction accountTransaction = new()
                 {
-                    CreditCardId = card.Id,
+                    OriginId = account.Id,
                     DestinationAccountId = account.Id,
+                    CreditCardId = card.Id,
                     Amount = dto.Amount,
                     MovementType = MovementType.Credit,
                     OperationType = OperationType.CashAdvance,
+                    Status = TransactionStatus.Approved,
                     Origin = dto.CreditCardNumber,
                     Beneficiary = dto.DestinationAccountNumber,
-                    Description = $"Avance de efectivo por {dto.Amount:C} con interés de {interestAmount:C}",
-                    CreatedDate = DateTime.Now,
-                    Status = TransactionStatus.Approved,
+                    Description = $"Avance de efectivo por {dto.Amount:C}. Interés aplicado: {interestAmount:C}. Total cargado a la tarjeta: {totalChargedToCard:C}.",
+                    CreatedDate = now,
                     CreatedById = dto.TellerId,
                     IsDeleted = false
                 };
 
-                await _repositoryFactory.GetRepository<AccountTransaction>().AddAsync(transaction);
+                await accountTransactionRepository.AddAsync(accountTransaction);
+
+                CreditCardTransaction creditCardTransaction = new()
+                {
+                    CreditIdentification = card.Id,
+                    Amount = totalChargedToCard,
+                    Commerce = $"Avance de efectivo a cuenta {dto.DestinationAccountNumber}",
+                    Type = CreditCardTransactionType.CashAdvance,
+                    Status = TransactionStatus.Approved,
+                    CreatedDate = now,
+                    CreatedById = dto.TellerId,
+                    IsDeleted = false
+                };
+
+                await creditCardTransactionRepository.AddAsync(creditCardTransaction);
 
                 response.Success = true;
                 response.Data = true;
                 response.Messages.Add("Avance de efectivo procesado correctamente.");
+                return response;
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, ex.Message);
                 response.Success = false;
                 response.Messages.Add("Ocurrió un error al procesar el avance de efectivo.");
-                response.Messages.Add(ex.Message);
+                return response;
             }
-
-            return response;
         }
-
         public async Task<OperationResult<CreditCardPaymentConfirmationDto>> ValidateCreditCardPayment(PayCreditCardDto dto)
         {
             OperationResult<CreditCardPaymentConfirmationDto> response = new();
 
             try
             {
-                #region Account Validation
+                if (string.IsNullOrWhiteSpace(dto.OriginAccountNumber) ||
+                    !int.TryParse(dto.OriginAccountNumber, out int originAccountNumber))
+                {
+                    response.Success = false;
+                    response.Messages.Add("La cuenta de origen no es válida.");
+                    return response;
+                }
+
+                if (string.IsNullOrWhiteSpace(dto.CreditCardNumber))
+                {
+                    response.Success = false;
+                    response.Messages.Add("La tarjeta de crédito no es válida.");
+                    return response;
+                }
+
+                if (dto.Amount <= 0)
+                {
+                    response.Success = false;
+                    response.Messages.Add("El monto debe ser mayor que cero.");
+                    return response;
+                }
 
                 var account = await _repositoryFactory.GetRepository<SavingAccount>()
                     .Query()
-                    .FirstOrDefaultAsync(ac => ac.AccountId == int.Parse(dto.OriginAccountNumber));
+                    .FirstOrDefaultAsync(ac =>
+                        !ac.IsDeleted &&
+                        ac.AccountId == originAccountNumber &&
+                        ac.CustomerId == dto.TellerId);
 
                 var card = await _repositoryFactory.GetRepository<CreditCard>()
                     .Query()
-                    .FirstOrDefaultAsync(ac => ac.CardNumber == dto.CreditCardNumber);
+                    .FirstOrDefaultAsync(ac =>
+                        !ac.IsDeleted &&
+                        ac.CardNumber == dto.CreditCardNumber &&
+                        ac.CustomerId == dto.TellerId);
 
                 if (account == null)
                 {
                     response.Success = false;
-                    response.Messages.Add("Esta cuenta no existe");
+                    response.Messages.Add("Esta cuenta no existe o no pertenece al cliente autenticado.");
                     return response;
                 }
 
                 if (!account.IsActive)
                 {
                     response.Success = false;
-                    response.Messages.Add("Esta cuenta está inactiva");
+                    response.Messages.Add("Esta cuenta está inactiva.");
                     return response;
                 }
 
                 if (card == null)
                 {
                     response.Success = false;
-                    response.Messages.Add("Esta tarjeta de Crédito no existe");
+                    response.Messages.Add("Esta tarjeta de crédito no existe o no pertenece al cliente autenticado.");
                     return response;
                 }
 
                 if (card.Status != CreditCardStatus.Active)
                 {
                     response.Success = false;
-                    response.Messages.Add("Esta tarjeta de Crédito está inactiva.");
+                    response.Messages.Add("Esta tarjeta de crédito está inactiva.");
                     return response;
                 }
-
-
-                #endregion
-
-                #region Validate Debt
 
                 if (card.CurrentDebit <= 0)
                 {
@@ -497,35 +573,28 @@ namespace ArtemisBanking.Core.Aplication.Services
                     return response;
                 }
 
-                #endregion
+                decimal amountToPay = dto.Amount > card.CurrentDebit
+                    ? card.CurrentDebit
+                    : dto.Amount;
 
-                #region Balance Validation
-
-                if (account.Balance < dto.Amount)
+                if (account.Balance < amountToPay)
                 {
                     response.Success = false;
                     response.Messages.Add("El importe excede el saldo disponible.");
                     return response;
                 }
 
-                #endregion
-
-                #region Confirmation Data
-
-                response.Success = true;
-
-                // Customer Validation
                 var customer = await _userService.GetByIdAsync(card.CustomerId);
 
+                response.Success = true;
                 response.Data = new CreditCardPaymentConfirmationDto
                 {
-                    CardHolderName = customer == null ? "Usuario no encontrado" : (customer.FirstName + " " + customer.LastName),
+                    CardHolderName = customer == null
+                        ? "Usuario no encontrado"
+                        : $"{customer.FirstName} {customer.LastName}".Trim(),
                     CurrentDebt = card.CurrentDebit,
-                    AmountToPay = dto.Amount
+                    AmountToPay = amountToPay
                 };
-
-                #endregion
-
             }
             catch (Exception ex)
             {
@@ -543,89 +612,87 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             try
             {
-
-                #region Model Validations
-
                 var creditCardPaymentValidation = await ValidateCreditCardPayment(dto);
 
                 if (!creditCardPaymentValidation.Success || creditCardPaymentValidation.Data == null)
                 {
-
                     response.Success = creditCardPaymentValidation.Success;
                     response.Messages = creditCardPaymentValidation.Messages;
                     return response;
                 }
 
-                #endregion
-
-                #region Get Models
-
-                var account = await _repositoryFactory.GetRepository<SavingAccount>()
-                    .Query()
-                    .FirstOrDefaultAsync(ac => ac.AccountId == int.Parse(dto.OriginAccountNumber));
-
-                var card = await _repositoryFactory.GetRepository<CreditCard>()
-                    .Query()
-                    .FirstOrDefaultAsync(ac => ac.CardNumber == dto.CreditCardNumber);
-
-                #endregion
-
-                #region Define amount to pay
-
-                decimal amountToPay = dto.Amount;
-
-                if (dto.Amount > card!.CurrentDebit)
+                if (!int.TryParse(dto.OriginAccountNumber, out int originAccountNumber))
                 {
-                    amountToPay = card.CurrentDebit;
+                    response.Success = false;
+                    response.Messages.Add("La cuenta de origen no es válida.");
+                    return response;
                 }
 
-                #endregion
+                var accountRepository = _repositoryFactory.GetRepository<SavingAccount>();
+                var creditCardRepository = _repositoryFactory.GetRepository<CreditCard>();
 
-                #region Update balances
+                var account = await accountRepository
+                    .Query()
+                    .FirstOrDefaultAsync(ac =>
+                        !ac.IsDeleted &&
+                        ac.AccountId == originAccountNumber &&
+                        ac.CustomerId == dto.TellerId);
 
-                account!.Balance -= amountToPay;
+                var card = await creditCardRepository
+                    .Query()
+                    .FirstOrDefaultAsync(ac =>
+                        !ac.IsDeleted &&
+                        ac.CardNumber == dto.CreditCardNumber &&
+                        ac.CustomerId == dto.TellerId);
+
+                if (account == null || card == null)
+                {
+                    response.Success = false;
+                    response.Messages.Add("No fue posible encontrar la cuenta o la tarjeta.");
+                    return response;
+                }
+
+                decimal amountToPay = creditCardPaymentValidation.Data.AmountToPay;
+
+                account.Balance -= amountToPay;
                 card.CurrentDebit -= amountToPay;
 
-                #endregion
-
-                #region Save transaction
+                if (card.CurrentDebit < 0)
+                    card.CurrentDebit = 0;
 
                 AccountTransaction transaction = new()
                 {
+                    OriginId = account.Id,
+                    DestinationAccountId = account.Id,
+                    CreditCardId = card.Id,
                     Amount = amountToPay,
                     MovementType = MovementType.Debit,
                     Origin = dto.OriginAccountNumber,
                     Beneficiary = dto.CreditCardNumber,
+                    Description = $"Pago a tarjeta de crédito por {amountToPay:C}.",
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
                     OperationType = OperationType.CreditCardPayment,
-                    CreatedById = dto.TellerId
+                    CreatedById = dto.TellerId,
+                    IsDeleted = false
                 };
 
                 await SaveTransactionAsync(transaction);
 
-                #endregion
-
-                #region Save Changes
-
-                await _repositoryFactory.GetRepository<SavingAccount>().UpdateAsync(account);
-                await _repositoryFactory.GetRepository<CreditCard>().UpdateAsync(card);
-
-                #endregion
-
-                #region Send Email
+                await accountRepository.UpdateAsync(account);
+                await creditCardRepository.UpdateAsync(card);
 
                 var customer = await _userService.GetByIdAsync(card.CustomerId);
 
                 // LOGICA DE ENVIAR EMAIL
 
-                #endregion
-
                 response.Success = true;
                 response.Data = true;
+                response.Messages.Add("Pago de tarjeta realizado correctamente.");
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, ex.Message);
                 response.Success = false;
                 response.Messages.Add("Error inesperado");
             }

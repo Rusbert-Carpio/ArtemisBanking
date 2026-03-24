@@ -26,6 +26,8 @@ namespace ArtemisBanking.Core.Aplication.ViewModels.CustomerView
 
         [ValidateNever]
         public List<SelectListItem> DestinationAccounts { get; set; } = new();
+
+        [ValidateNever]
         public List<SelectListItem> CreditCards { get; set; } = new();
     }
 }

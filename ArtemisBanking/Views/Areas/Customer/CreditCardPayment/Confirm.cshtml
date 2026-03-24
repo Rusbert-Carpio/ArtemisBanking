@@ -69,6 +69,13 @@
                       method="post">
                     @Html.AntiForgeryToken()
 
+                    <input type="hidden" asp-for="OriginAccountNumber" />
+                    <input type="hidden" asp-for="CreditCardNumber" />
+                    <input type="hidden" asp-for="Amount" />
+                    <input type="hidden" asp-for="CurrentDebit" />
+                    <input type="hidden" asp-for="CreditLimit" />
+                    <input type="hidden" asp-for="CardHolderInfo" />
+
                     <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid #f1f5f9;">
                         <a asp-area="Customer"
                            asp-controller="CreditCardPayment"
