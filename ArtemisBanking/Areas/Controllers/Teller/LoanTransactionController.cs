@@ -67,7 +67,14 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             try
             {
-                var dto = _mapper.Map<PayLoanInstallmentDto>(vm);
+
+                var dto = new PayLoanInstallmentDto
+                {
+                    amount = vm.Amount,
+                    loanNumber = vm.LoanNumber ?? "",
+                    OriginAccountNumber = vm.OriginAccountNumber ?? ""
+                };
+
                 await _transactionService.PayLoanAsync(dto);
                 return RedirectToAction("Index", "Home");
             }

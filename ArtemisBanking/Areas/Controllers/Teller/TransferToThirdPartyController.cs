@@ -67,6 +67,7 @@ namespace ArtemisBanking.Areas.Controllers.Teller
         {
             try
             {
+
                 var dto = _mapper.Map<TransferToThirdPartyDto>(vm);
                 await _transactionService.TransferToThirdPartyAsync(dto);
                 return RedirectToAction("Index", "Home");

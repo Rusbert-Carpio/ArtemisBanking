@@ -96,6 +96,17 @@ namespace ArtemisBanking.Core.Aplication.Mappings
                 .ForMember(d => d.IsDeleted, o => o.Ignore())
                 .ForMember(d => d.CreatedById, o => o.Ignore())
                 .ForMember(d => d.CreatedDate, o => o.Ignore());
+
+            CreateMap<PayLoanInstallmentDto, PayLoanInstallmentViewModel>()
+                .ReverseMap()
+                .ForMember(d => d.TellerId, o => o.Ignore()); 
+
+            CreateMap<PayLoanInstallmentDto, ConfirmLoanPaymentViewModel>()
+                .ReverseMap()
+                .ForMember(d => d.TellerId, o => o.Ignore()); 
+
+
+
             #endregion
 
             #region AmortizationSchedule
@@ -124,6 +135,11 @@ namespace ArtemisBanking.Core.Aplication.Mappings
                 .ForMember(d => d.IsDeleted, o => o.Ignore())
                 .ForMember(d => d.CreatedById, o => o.Ignore())
                 .ForMember(d => d.CreatedDate, o => o.Ignore());
+
+            CreateMap<PayCreditCardDto, PayCreditCardViewModel>()
+                .ReverseMap()
+                .ForMember(d => d.TellerId, o => o.Ignore());
+
             #endregion
 
             #region Beneficiary
@@ -138,6 +154,18 @@ namespace ArtemisBanking.Core.Aplication.Mappings
 
             #endregion
 
+            #region ThirdPartyTransfer
+
+            CreateMap<TransferToThirdPartyDto, TransferToThirdPartyViewModel>()
+                .ReverseMap()
+                .ForMember(d => d.TellerId, o => o.Ignore());
+
+            CreateMap<TransferToThirdPartyDto, ConfirmTransferToThirdPartyViewModel>()
+                .ForMember(d => d.DestinationAccountHolder, o => o.Ignore())
+                .ReverseMap()
+                .ForMember(d => d.TellerId, o => o.Ignore());
+
+            #endregion
         }
     }
 }

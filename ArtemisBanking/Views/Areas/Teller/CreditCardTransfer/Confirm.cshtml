@@ -2,60 +2,72 @@
 @model CreditCardPaymentConfirmationViewModel
 
 @{
-    ViewData["Title"] = "Confirmar Pago";
+    ViewData["Title"] = "Confirmar Pago de Tarjeta";
     Layout = "~/Views/Shared/_Layout_Teller.cshtml";
 }
 
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-action="Index" class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Confirmar Pago de Tarjeta</h5>
+        <small class="text-muted">Verifica la información antes de completar el pago</small>
+    </div>
+</div>
+
+@if (TempData["ErrorMessages"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessages"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-5">
-
-        @if (TempData["ErrorMessages"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-exclamation-circle me-2"></i> @TempData["ErrorMessages"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-shield-check" style="color:#c9a84c"></i>
+                Confirmación del Pago
             </div>
-        }
-
-        <div class="card" style="border-radius: 16px;">
-
-            <div class="card-header px-4 py-4" style="border-radius: 16px 16px 0 0; border-left: 4px solid var(--accent);">
-                <h5 class="fw-bold mb-1">Confirmar Pago</h5>
-                <p class="text-muted small mb-0">Revisa los detalles antes de confirmar</p>
-            </div>
-
-            <div class="card-body px-4 py-4">
-
-                <ul class="list-group list-group-flush mb-4">
-                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
-                        <span class="text-muted small fw-semibold text-uppercase">Titular</span>
-                        <span class="fw-semibold">@Model.CardHolderName</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
-                        <span class="text-muted small fw-semibold text-uppercase">Tarjeta</span>
-                        <span class="fw-semibold">**** @Model.CreditCardNumber[^4..]</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
-                        <span class="text-muted small fw-semibold text-uppercase">Deuda Actual</span>
-                        <span class="fw-semibold text-danger">@Model.CurrentDebt.ToString("C")</span>
-                    </li>
-                    <li class="list-group-item d-flex justify-content-between px-0 py-3">
-                        <span class="text-muted small fw-semibold text-uppercase">Monto a Pagar</span>
-                        <span class="fw-bold fs-5 text-success">@Model.AmountToPay.ToString("C")</span>
-                    </li>
+            <div class="card-body p-4">
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Titular</small>
+                            <div class="fw-semibold" style="color:#0f2847">@Model.CardHolderName</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Tarjeta</small>
+                            <div class="fw-semibold" style="color:#0f2847">**** @Model.CreditCardNumber[^4..]</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Deuda Actual</small>
+                            <div class="fw-semibold" style="color:#991b1b">$@Model.CurrentDebt.ToString("N2")</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 h-100" style="background:#f8fafc; border-radius:10px;">
+                            <small class="text-muted d-block mb-1">Monto a Pagar</small>
+                            <div class="fw-semibold" style="color:#0f2847">$@Model.AmountToPay.ToString("N2")</div>
+                        </div>
+                    </div>
                     @if (Model.AmountToPay > Model.CurrentDebt)
                     {
-                        <li class="list-group-item px-0 py-3">
-                            <div class="alert alert-info mb-0 py-2 small">
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0 py-2 small" style="border-radius:8px;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                El monto excede la deuda. Solo se cobrará
-                                <strong>@Model.CurrentDebt.ToString("C")</strong>.
+                                El monto excede la deuda. Solo se cobrará <strong>@Model.CurrentDebt.ToString("C")</strong>.
                             </div>
-                        </li>
+                        </div>
                     }
-                </ul>
-
-                <p class="text-center text-muted small mb-4">¿Deseas proceder con este pago?</p>
+                </div>
 
                 <form asp-action="Confirm" method="post">
                     <input type="hidden" asp-for="CardHolderName" />
@@ -64,18 +76,17 @@
                     <input type="hidden" asp-for="CreditCardNumber" />
                     <input type="hidden" asp-for="OriginAccountNumber" />
 
-                    <div class="d-flex flex-column gap-2">
-                        <button type="submit" class="btn btn-success py-3 fw-semibold">
-                            Confirmar Pago
-                        </button>
-                        <a asp-action="Index" class="btn btn-danger py-3 fw-semibold">
+                    <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid #f1f5f9;">
+                        <a asp-action="Index" class="btn btn-light" style="border-radius:8px;">
                             Cancelar
                         </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-check2-circle me-1"></i> Confirmar Pago
+                        </button>
                     </div>
                 </form>
-
             </div>
         </div>
-
     </div>
 </div>
