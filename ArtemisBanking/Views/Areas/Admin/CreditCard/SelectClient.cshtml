@@ -1,0 +1,145 @@
+﻿@using ArtemisBanking.Core.Aplication.Dtos.User
+@{
+    ViewData["Title"] = "Asignar Tarjeta de Crédito";
+    var customers = ViewBag.Customers as List<ApplicationUserDto> ?? new();
+    var debts = ViewBag.CustomerDebts as Dictionary<string, decimal> ?? new();
+    var systemAverage = (decimal)(ViewBag.SystemAverage ?? 0m);
+}
+
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+       class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Asignar Tarjeta de Crédito</h5>
+        <small class="text-muted">Selecciona el cliente al que deseas asignar la tarjeta</small>
+    </div>
+</div>
+
+<div class="d-flex align-items-center justify-content-between mb-3 gap-3">
+    <div class="p-3" style="background:#f8fafc; border-radius:10px;
+                             border:1px solid #e2e8f0; min-width:260px;">
+        <p class="text-muted mb-0" style="font-size:0.75rem;
+           text-transform:uppercase; letter-spacing:.5px;">
+            Deuda Promedio del Sistema
+        </p>
+        <p class="fw-bold mb-0" style="color:#854d0e; font-size:1.2rem;">
+            RD$ @systemAverage.ToString("N2")
+        </p>
+    </div>
+    <div class="flex-grow-1">
+        <input type="text" id="searchCedula" class="form-control"
+               placeholder="Buscar por cédula..."
+               style="border-radius:8px;"
+               oninput="buscarCliente(this.value)" />
+    </div>
+</div>
+
+<form asp-area="Admin" asp-controller="CreditCard"
+      asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+
+    <div class="card mb-3">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle" id="clientTable">
+                    <thead style="background:#f8fafc; font-size:0.8rem; color:#64748b;
+                                  text-transform:uppercase; letter-spacing:.5px;">
+                        <tr>
+                            <th class="ps-4" style="width:48px;"></th>
+                            <th>Cédula</th>
+                            <th>Nombre</th>
+                            <th>Correo</th>
+                            <th>Deuda Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!customers.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    <i class="bi bi-inbox fs-4 d-block mb-1"></i>
+                                    No hay clientes activos registrados
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var customer in customers)
+                            {
+                                var debt = debts.ContainsKey(customer.Id)
+                                ? debts[customer.Id] : 0;
+                                <tr class="client-row"
+                                    data-cedula="@customer.Identification"
+                                    style="cursor:pointer;"
+                                    onclick="selectRow(this, '@customer.Id')">
+                                    <td class="ps-4">
+                                        <input type="radio" name="customerId"
+                                               value="@customer.Id"
+                                               class="form-check-input"
+                                               id="client_@customer.Id" />
+                                    </td>
+                                    <td class="text-muted">@customer.Identification</td>
+                                    <td class="fw-semibold" style="color:#0f2847;">
+                                        @customer.FirstName @customer.LastName
+                                    </td>
+                                    <td class="text-muted">@customer.Email</td>
+                                    <td class="fw-semibold"
+                                        style="color:@(debt > systemAverage ? "#991b1b" : "#0f2847");">
+                                        RD$ @debt.ToString("N2")
+                                        @if (debt > systemAverage)
+                                        {
+                                            <span class="badge ms-1"
+                                                  style="background:#fee2e2; color:#991b1b;
+                                                                     font-size:0.7rem;">
+                                                Alto riesgo
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-end">
+        <button type="submit" id="nextBtn" class="btn" disabled
+                style="background:#0f2847; color:#fff; border-radius:8px;
+                       opacity:0.5;">
+            Siguiente paso
+            <i class="bi bi-arrow-right ms-1"></i>
+        </button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <script>
+        function selectRow(row, clientId) {
+            document.querySelectorAll('.client-row')
+                .forEach(r => r.style.background = '');
+            row.style.background = '#fef9ec';
+
+            const radio = document.getElementById('client_' + clientId);
+            if (radio) radio.checked = true;
+
+            const btn = document.getElementById('nextBtn');
+            btn.disabled = false;
+            btn.style.opacity = '1';
+        }
+
+        function buscarCliente(cedula) {
+            const rows = document.querySelectorAll('.client-row');
+            rows.forEach(row => {
+                const match = row.dataset.cedula
+                    .toLowerCase()
+                    .includes(cedula.toLowerCase());
+                row.style.display = match ? '' : 'none';
+            });
+        }
+    </script>
+}

@@ -1,6 +1,8 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos.CreditCard;
 using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.ICustomer;
 using ArtemisBanking.Core.Aplication.ViewModels;
+using ArtemisBanking.Core.Domain.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,13 +14,16 @@ namespace ArtemisBanking.Areas.Controllers.Admin
     {
         private readonly ICreditCardService _creditCardService;
         private readonly IApplicationUserService _userService;
+        private readonly ICustomerDebtService _customerDebtService;
 
         public CreditCardController(
             ICreditCardService creditCardService,
-            IApplicationUserService userService)
+            IApplicationUserService userService,
+            ICustomerDebtService customerDebtService)
         {
             _creditCardService = creditCardService;
             _userService = userService;
+            _customerDebtService = customerDebtService;
         }
 
         private const string IndexView = "~/Views/Areas/Admin/CreditCard/Index.cshtml";
@@ -26,6 +31,9 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         private const string EditView = "~/Views/Areas/Admin/CreditCard/Edit.cshtml";
         private const string DetailView = "~/Views/Areas/Admin/CreditCard/Detail.cshtml";
         private const string PayView = "~/Views/Areas/Admin/CreditCard/Pay.cshtml";
+        private const string SelectClientView = "~/Views/Areas/Admin/CreditCard/SelectClient.cshtml";
+        private const string CancelView = "~/Views/Areas/Admin/CreditCard/Cancel.cshtml";
+
 
 
         [HttpGet]
@@ -46,24 +54,62 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            await ReloadCustomers();
-            return View(CreateView, new CreditCardViewModel());
+            var result = await _customerDebtService.GetCustomerDebtsAsync();
+
+            ViewBag.Customers = result.Customers;
+            ViewBag.CustomerDebts = result.CustomerDebts;
+            ViewBag.SystemAverage = result.SystemAverage;
+
+            return View(SelectClientView);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Create(CreditCardViewModel vm)
+        public async Task<IActionResult> Create(string customerId)
         {
-            if (!ModelState.IsValid)
+            if (string.IsNullOrEmpty(customerId))
             {
-                await ReloadCustomers();
+                TempData["Error"] = "Debe seleccionar un cliente.";
+                return RedirectToAction(nameof(Create));
+            }
+
+            return RedirectToAction(nameof(AssignCard),
+                new { customerId });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> AssignCard(string customerId)
+        {
+            try
+            {
+                var customer = await _userService.GetByIdAsync(customerId);
+                if (customer == null)
+                    return RedirectToAction(nameof(Create));
+
+                var vm = new CreditCardViewModel
+                {
+                    CustomerId = customerId,
+                    CustomerFullName = $"{customer.FirstName} {customer.LastName}"
+                };
+
                 return View(CreateView, vm);
             }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction(nameof(Create));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AssignCard(CreditCardViewModel vm)
+        {
+            if (!ModelState.IsValid)
+                return View(CreateView, vm);
 
             try
             {
                 var result = await _creditCardService.CreateAsync(vm);
 
-                // CVC en texto plano — se muestra una sola vez al admin
                 TempData["Success"] = $"Tarjeta creada exitosamente. " +
                                       $"Número: {result.CardNumber} | " +
                                       $"CVC: {result.CvcPlain} | " +
@@ -74,7 +120,6 @@ namespace ArtemisBanking.Areas.Controllers.Admin
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                await ReloadCustomers();
                 return View(CreateView, vm);
             }
         }
@@ -123,8 +168,23 @@ namespace ArtemisBanking.Areas.Controllers.Admin
             }
         }
 
-        [HttpPost]
+        [HttpGet]
         public async Task<IActionResult> Cancel(int id)
+        {
+            try
+            {
+                var card = await _creditCardService.GetByIdAsync(id);
+                return View(CancelView, card);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = ex.Message;
+                return RedirectToAction(nameof(Index));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Cancel(int id, bool confirm)
         {
             try
             {

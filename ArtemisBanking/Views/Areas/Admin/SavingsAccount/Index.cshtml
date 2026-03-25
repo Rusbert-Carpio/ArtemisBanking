@@ -33,31 +33,32 @@
     </a>
 </div>
 
-<div class="d-flex gap-2 mb-3">
-    <button class="filter-btn active" data-filter="all"
-            onclick="filtrar(this, 'all')">
-        Todas
-        <span class="badge ms-1" style="background:#0f2847; color:#fff;"
-              id="count-all">@Model.Count</span>
-    </button>
-    <button class="filter-btn" data-filter="Active"
-            onclick="filtrar(this, 'Active')">
-        Activas
-        <span class="badge ms-1" style="background:#dcfce7; color:#166534;"
-              id="count-active">@Model.Count(a => a.Status == "Active")</span>
-    </button>
-    <button class="filter-btn" data-filter="Inactive"
-            onclick="filtrar(this, 'Inactive')">
-        Inactivas
-        <span class="badge ms-1" style="background:#fef9ec; color:#854d0e;"
-              id="count-inactive">@Model.Count(a => a.Status == "Inactive")</span>
-    </button>
-    <button class="filter-btn" data-filter="Cancelled"
-            onclick="filtrar(this, 'Cancelled')">
-        Canceladas
-        <span class="badge ms-1" style="background:#fee2e2; color:#991b1b;"
-              id="count-cancelled">@Model.Count(a => a.Status == "Cancelled")</span>
-    </button>
+<div class="d-flex align-items-center justify-content-between mb-3 gap-3">
+    <div class="d-flex gap-2">
+        <button class="filter-btn active" data-filter="all" onclick="filtrar(this, 'all')">
+            Todas
+            <span class="badge ms-1" style="background:#0f2847; color:#fff;" id="count-all">@Model.Count</span>
+        </button>
+        <button class="filter-btn" data-filter="Active" onclick="filtrar(this, 'Active')">
+            Activas
+            <span class="badge ms-1" style="background:#dcfce7; color:#166534;" id="count-active">@Model.Count(a => a.Status == "Active")</span>
+        </button>
+        <button class="filter-btn" data-filter="Inactive" onclick="filtrar(this, 'Inactive')">
+            Inactivas
+            <span class="badge ms-1" style="background:#fef9ec; color:#854d0e;" id="count-inactive">@Model.Count(a => a.Status == "Inactive")</span>
+        </button>
+        <button class="filter-btn" data-filter="Cancelled" onclick="filtrar(this, 'Cancelled')">
+            Canceladas
+            <span class="badge ms-1" style="background:#fee2e2; color:#991b1b;" id="count-cancelled">@Model.Count(a => a.Status == "Cancelled")</span>
+        </button>
+    </div>
+
+    <div style="max-width:220px; width:100%;">
+        <input type="text" id="searchCedula" class="form-control form-control-sm"
+               placeholder="Buscar por cédula..."
+               style="border-radius:8px;"
+               oninput="buscarCedula(this.value)" />
+    </div>
 </div>
 
 <div class="card">
@@ -90,7 +91,7 @@
                     {
                         @foreach (var account in Model)
                         {
-                            <tr data-status="@account.Status">
+                            <tr data-status="@account.Status" data-cedula="@account.CustomerIdentification">
                                 <td class="ps-4 fw-semibold" style="color:#0f2847; font-family:monospace;">
                                     @account.AccountNumber
                                 </td>
@@ -172,15 +173,12 @@
 
                                     @if (account.AccountType == "Secondary" && account.Status != "Cancelled")
                                     {
-                                        <form asp-area="Admin" asp-controller="SavingsAccount"
-                                              asp-action="Cancel" asp-route-id="@account.Id"
-                                              method="post" class="d-inline"
-                                              onsubmit="return confirm('¿Cancelar esta cuenta? El saldo se transferirá a la cuenta principal.')">
-                                            @Html.AntiForgeryToken()
-                                            <button type="submit" class="btn btn-sm btn-light" title="Cancelar cuenta">
-                                                <i class="bi bi-x-circle" style="color:#991b1b"></i>
-                                            </button>
-                                        </form>
+                                        <button type="button"
+                                                class="btn btn-sm btn-light"
+                                                title="Cancelar cuenta"
+                                                onclick="openCancelModal(@account.Id, '@account.AccountNumber', '@account.CustomerFullName')">
+                                            <i class="bi bi-x-circle" style="color:#991b1b"></i>
+                                        </button>
                                     }
 
 
@@ -193,4 +191,68 @@
         </div>
     </div>
 </div>
+<div class="d-flex justify-content-between align-items-center px-3 py-3">
+    <small class="text-muted" id="pag-info"></small>
+    <ul class="pagination pagination-sm mb-0" id="pag-pages"></ul>
+</div>
 
+<div class="modal fade" id="cancelModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="border-radius:12px;">
+            <div class="modal-body text-center p-4">
+
+                <i class="bi bi-x-circle fs-1 mb-3" style="color:#991b1b"></i>
+
+                <h5 class="fw-bold mb-2" style="color:#0f2847">
+                    ¿Está seguro que desea cancelar la cuenta
+                    <span id="accountNumberText"></span>?
+                </h5>
+
+                <p class="text-muted mb-1" style="font-size:0.85rem;">
+                    Propietario:
+                    <span id="customerNameText" class="fw-semibold" style="color:#0f2847;"></span>
+                </p>
+
+                <p class="text-muted mb-4" style="font-size:0.9rem;">
+                    El saldo será transferido a la cuenta principal.
+                </p>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button"
+                            class="btn btn-light"
+                            data-bs-dismiss="modal"
+                            style="border-radius:8px;">
+                        Cancelar
+                    </button>
+
+                    <form id="cancelForm" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit"
+                                class="btn"
+                                style="background:#991b1b; color:#fff; border-radius:8px;">
+                            Aceptar
+                        </button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openCancelModal(id, accountNumber, customerName) {
+
+            document.getElementById("accountNumberText").innerText = accountNumber;
+
+            document.getElementById("customerNameText").innerText = customerName;
+
+            const form = document.getElementById("cancelForm");
+            form.action = `/Admin/SavingsAccount/Cancel/${id}`;
+
+            const modal = new bootstrap.Modal(document.getElementById('cancelModal'));
+            modal.show();
+        }
+    </script>
+}

@@ -1,4 +1,5 @@
 ﻿using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.ICustomer;
 using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.Mappings;
 using ArtemisBanking.Core.Aplication.Services;
@@ -11,7 +12,6 @@ namespace ArtemisBanking.Core.Aplication
         public static void AddApplicationLayerIoc(this IServiceCollection services)
         {
             services.AddAutoMapper(cfg => { }, typeof(GeneralProfile).Assembly);
-
             #region Services IOC
             services.AddScoped<ISavingsAccountService, SavingsAccountService>();
             services.AddScoped<IAccountTransactionService, AccountTransactionService>();
@@ -28,6 +28,7 @@ namespace ArtemisBanking.Core.Aplication
             services.AddScoped<IAccountTransactionCustomerService, AccountTransactionCustomerService>();
             services.AddScoped<ICustomerTransferService, CustomerTransferService>();
             services.AddScoped<ICustomerXpressService, CustomerXpressService>();
+            services.AddScoped<ICustomerDebtService, CustomerDebtService>();
             #endregion
         }
     }

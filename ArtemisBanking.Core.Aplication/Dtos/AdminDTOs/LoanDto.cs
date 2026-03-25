@@ -6,6 +6,7 @@
         public required string LoanNumber { get; set; }
         public required string CustomerId { get; set; }
         public string? CustomerFullName { get; set; }
+        public string? CustomerIdentification { get; set; }
         public required string AdminId { get; set; }
         public decimal Capital { get; set; }
         public decimal MonthlyPayment { get; set; }

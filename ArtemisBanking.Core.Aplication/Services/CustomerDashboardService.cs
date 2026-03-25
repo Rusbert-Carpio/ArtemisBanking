@@ -1,4 +1,4 @@
-﻿using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.Interfaces.Services;
 using ArtemisBanking.Core.Aplication.ViewModels.CustomerView;
 using ArtemisBanking.Core.Domain.Entities;

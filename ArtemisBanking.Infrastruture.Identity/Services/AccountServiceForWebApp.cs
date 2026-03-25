@@ -6,7 +6,9 @@ using ArtemisBanking.Infrastructure.Identity.Entities;
 using ArtemisBanking.Infrastructure.Identity.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace ArtemisBanking.Infraestructure.Identity.Services
 {
@@ -15,14 +17,15 @@ namespace ArtemisBanking.Infraestructure.Identity.Services
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly SignInManager<ApplicationUser> _signInManager;
         private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly IConfiguration _configuration;
 
         public AccountServiceForWebApp(
             UserManager<ApplicationUser> userManager,
             SignInManager<ApplicationUser> signInManager,
             ILogger<ApplicationUserService> logger,
             IEmailService emailService,
-            IHttpContextAccessor httpContextAccessor)
-            : base(userManager, signInManager, logger, emailService, httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor, IConfiguration configuration )
+            : base(userManager, signInManager, logger, emailService, httpContextAccessor, configuration)
         {
             _userManager = userManager;
             _signInManager = signInManager;

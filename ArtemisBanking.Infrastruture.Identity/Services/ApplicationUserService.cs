@@ -1,4 +1,5 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos;
+using ArtemisBanking.Core.Aplication.Dtos.Email;
 using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
@@ -10,6 +11,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Text;
@@ -22,6 +24,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
         protected readonly SignInManager<ApplicationUser> _signInManager;
         protected readonly ILogger<ApplicationUserService> _logger;
         protected readonly IEmailService _emailService;
+        private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public ApplicationUserService(
@@ -29,13 +32,15 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             SignInManager<ApplicationUser> signInManager,
             ILogger<ApplicationUserService> logger,
             IEmailService emailService,
-            IHttpContextAccessor httpContextAccessor)
+            IHttpContextAccessor httpContextAccessor,
+            IConfiguration configuration)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _logger = logger;
             _httpContextAccessor = httpContextAccessor;
             _emailService = emailService;
+            _configuration = configuration;
         }
         public async Task<ApplicationUserDto> GetByIdAsync(string id)
         {
@@ -88,6 +93,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
         }
         public async Task CreateUserAsync(ApplicationUserViewModel vm)
         {
+
             if (string.IsNullOrWhiteSpace(vm.UserType))
                 throw new Exception("Debe seleccionar un tipo de usuario.");
 
@@ -108,8 +114,8 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
                 Identification = vm.Identification,
                 UserName = vm.UserName,
                 Email = vm.Email,
-                IsActive = !isCustomer,
-                EmailConfirmed = !isCustomer, 
+                IsActive = false,
+                EmailConfirmed = false,
                 IsDeleted = false,
                 CreatedDate = DateTime.UtcNow,
                 CreatedById = loggedUser?.Id ?? "system",
@@ -125,14 +131,37 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
 
             await _userManager.AddToRoleAsync(user, vm.UserType);
 
-            if (isCustomer)
+            var rawToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
+
+            var baseUrl = _configuration["AppSettings:BaseUrl"];
+
+            try
             {
-                var rawToken = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                var encodedToken = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(rawToken));
-                //Activar despues que este listo el gmail
-                //await _emailService.SendActivationEmailAsync(
-                //    user.Email, user.UserName, user.Id, encodedToken);
+                await _emailService.SendAsync(new EmailRequestDto
+                {
+                    To = user.Email,
+                    Subject = "Activa tu cuenta — Artemis Banking",
+                    BodyLines =
+                    [
+                        $"Estimado/a <strong>{user.FirstName} {user.LastName}</strong>,",
+                    $"Tu cuenta ha sido creada exitosamente en <strong>Artemis Banking</strong>.",
+                    $"Para activar tu cuenta haz clic en el siguiente enlace:",
+                    $"<a href='{baseUrl}/Login/ActivateAccount?userId={user.Id}&token={encodedToken}' " +
+                    $"style='display:inline-block; margin-top:8px; padding:10px 24px; " +
+                    $"background:#0f2847; color:#fff; border-radius:8px; " +
+                    $"text-decoration:none; font-weight:600;'>Activar mi cuenta</a>",
+                    $"Si no solicitaste esta cuenta, puedes ignorar este mensaje.",
+                    $"El enlace expirará en <strong>24 horas</strong>."
+                    ]
+                });
             }
+            catch (Exception ex)
+            {
+                await _userManager.DeleteAsync(user);
+                throw new Exception($"Error al enviar el correo de activación: {ex.Message}");
+            }
+
         }
 
         public async Task UpdateUserAsync(ApplicationUserViewModel vm)
@@ -261,7 +290,7 @@ namespace ArtemisBanking.Infrastructure.Identity.Services
             if (userId == null) return null;
             return await GetByIdAsync(userId);
         }
-              
+
         private async Task<List<ApplicationUserDto>> MapUsersWithRolesAsync(List<ApplicationUser> users)
         {
             var result = new List<ApplicationUserDto>();

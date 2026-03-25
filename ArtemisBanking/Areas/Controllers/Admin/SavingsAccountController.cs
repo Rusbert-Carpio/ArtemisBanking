@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos.SavingsAccount;
 using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.ICustomer;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,19 +13,23 @@ namespace ArtemisBanking.Areas.Controllers.Admin
     {
         private readonly ISavingsAccountService _savingsAccountService;
         private readonly IApplicationUserService _userService;
+        private readonly ICustomerDebtService _customerDebtService;
 
         public SavingsAccountController(
             ISavingsAccountService savingsAccountService,
-            IApplicationUserService userService)
+            IApplicationUserService userService,
+            ICustomerDebtService customerDebtService)
         {
             _savingsAccountService = savingsAccountService;
             _userService = userService;
+            _customerDebtService = customerDebtService;
         }
 
         private const string IndexView = "~/Views/Areas/Admin/SavingsAccount/Index.cshtml";
         private const string CreateView = "~/Views/Areas/Admin/SavingsAccount/Create.cshtml";
         private const string EditView = "~/Views/Areas/Admin/SavingsAccount/Edit.cshtml";
         private const string DetailView = "~/Views/Areas/Admin/SavingsAccount/Detail.cshtml";
+        private const string SelectCustomerView = "~/Views/Areas/Admin/SavingsAccount/SelectClient.cshtml";
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -39,6 +44,30 @@ namespace ArtemisBanking.Areas.Controllers.Admin
                 TempData["Error"] = ex.Message;
                 return View(IndexView, new List<SavingsAccountDto>());
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SelectCustomer()
+        {
+            var result = await _customerDebtService.GetCustomerDebtsAsync();
+
+            ViewBag.Customers = result.Customers;
+            ViewBag.CustomerDebts = result.CustomerDebts;
+            ViewBag.SystemAverage = result.SystemAverage;
+
+            return View(SelectCustomerView);
+        }
+
+        [HttpPost]
+        public IActionResult SelectCustomer(string customerId)
+        {
+            if (string.IsNullOrEmpty(customerId))
+            {
+                TempData["Error"] = "Debe seleccionar un cliente.";
+                return RedirectToAction(nameof(SelectCustomer));
+            }
+
+            return RedirectToAction(nameof(Create), new { customerId });
         }
 
         [HttpGet]
@@ -57,32 +86,43 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         }
 
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(string customerId)
         {
-            await ReloadCustomers();
-            return View(CreateView, new SavingsAccountViewModel());
+            if (string.IsNullOrEmpty(customerId))
+                return RedirectToAction(nameof(SelectCustomer));
+
+            var customer = await _userService.GetByIdAsync(customerId);
+
+            if (customer == null)
+                return RedirectToAction(nameof(SelectCustomer));
+
+            var vm = new SavingsAccountViewModel
+            {
+                CustomerId = customerId,
+                CustomerFullName = $"{customer.FirstName} {customer.LastName}"
+            };
+
+            return View(CreateView, vm);
         }
 
         [HttpPost]
         public async Task<IActionResult> Create(SavingsAccountViewModel vm)
         {
             if (!ModelState.IsValid)
-            {
-                await ReloadCustomers();
                 return View(CreateView, vm);
-            }
 
             try
             {
                 vm.AccountType = "Secondary";
+
                 await _savingsAccountService.CreateAsync(vm);
+
                 TempData["Success"] = "Cuenta de ahorro secundaria creada exitosamente.";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                await ReloadCustomers();
                 return View(CreateView, vm);
             }
         }
