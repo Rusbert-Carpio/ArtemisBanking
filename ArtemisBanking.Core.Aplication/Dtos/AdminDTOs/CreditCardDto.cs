@@ -17,6 +17,7 @@ namespace ArtemisBanking.Core.Aplication.Dtos.CreditCard
         public required string ExpirationDate { get; set; }
         public required string Status { get; set; }
         public string? CvcPlain { get; set; }
+        public string? CustomerIdentification { get; set; }
 
         public int CutDay { get; set; }
         public DateTime? LastCutDate { get; set; }

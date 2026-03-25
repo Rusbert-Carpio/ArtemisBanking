@@ -44,6 +44,7 @@ namespace ArtemisBanking.Core.Aplication.Mappings
                     .OrderByDescending(t => t.CreatedDate)
                     .ToList()))
                 .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.CustomerIdentification, o => o.Ignore())
                 .ForMember(d => d.HasError, o => o.Ignore())
                 .ForMember(d => d.Errors, o => o.Ignore());
 
@@ -81,6 +82,7 @@ namespace ArtemisBanking.Core.Aplication.Mappings
                 .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
                 .ForMember(d => d.PendingAmount, o => o.MapFrom(s => s.TotalAmountToPay - s.AmountPaid))
                 .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.CustomerIdentification, o => o.Ignore())
                 .ForMember(d => d.IsHighRisk, o => o.Ignore())
                 .ForMember(d => d.HasError, o => o.Ignore())
                 .ForMember(d => d.Errors, o => o.Ignore());
@@ -106,6 +108,7 @@ namespace ArtemisBanking.Core.Aplication.Mappings
                 .ForMember(d => d.Status, o => o.MapFrom(s => s.Status.ToString()))
                 .ForMember(d => d.ExpirationDate, o => o.MapFrom(s => s.ExpirationDate.ToString("MM/yy")))
                 .ForMember(d => d.CustomerFullName, o => o.Ignore())
+                .ForMember(d => d.CustomerIdentification, o => o.Ignore())
                 .ForMember(d => d.CardTransactions, o => o.MapFrom(s => s.CardTransactions))
                 .ForMember(d => d.CvcPlain, o => o.Ignore())
                 .ForMember(d => d.HasError, o => o.Ignore())

@@ -43,6 +43,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             var dto = _mapper.Map<LoanDto>(loan);
             var customer = await _userService.GetByIdAsync(loan.CustomerId);
+            dto.CustomerIdentification = customer?.Identification;
             dto.CustomerFullName = customer != null
                 ? $"{customer.FirstName} {customer.LastName}"
                 : null;
@@ -68,6 +69,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 var dto = _mapper.Map<LoanDto>(loan);
                 var customer = await _userService.GetByIdAsync(loan.CustomerId);
+                dto.CustomerIdentification = customer?.Identification;
                 dto.CustomerFullName = customer != null
                     ? $"{customer.FirstName} {customer.LastName}"
                     : null;

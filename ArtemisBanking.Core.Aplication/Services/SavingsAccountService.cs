@@ -79,6 +79,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             var dto = _mapper.Map<SavingsAccountDto>(account);
 
             var customer = await _userService.GetByIdAsync(account.CustomerId);
+            dto.CustomerIdentification = customer?.Identification;
             dto.CustomerFullName = customer != null
                 ? $"{customer.FirstName} {customer.LastName}"
                 : null;
@@ -102,6 +103,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 var dto = _mapper.Map<SavingsAccountDto>(account);
                 var customer = await _userService.GetByIdAsync(account.CustomerId);
+                dto.CustomerIdentification = customer?.Identification;
                 dto.CustomerFullName = customer != null
                     ? $"{customer.FirstName} {customer.LastName}"
                     : null;

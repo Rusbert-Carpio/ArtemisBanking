@@ -11,6 +11,7 @@ namespace ArtemisBanking.Core.Aplication.Dtos.SavingsAccount
         public string? Status { get; set; }
         public string? CustomerId { get; set; }
         public string? CustomerFullName { get; set; }
+        public string? CustomerIdentification { get; set; }
         public decimal? BalanceAtCancellation { get; set; }
         public DateTime? CancelledAt { get; set; }
         public List<AccountTransactionDto>? Transactions { get; set; }

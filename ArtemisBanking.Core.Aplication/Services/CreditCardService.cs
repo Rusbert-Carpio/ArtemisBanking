@@ -1,4 +1,5 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos.CreditCard;
+using ArtemisBanking.Core.Aplication.Dtos.Email;
 using ArtemisBanking.Core.Aplication.Dtos.User;
 using ArtemisBanking.Core.Aplication.Interfaces;
 using ArtemisBanking.Core.Aplication.ViewModels;
@@ -19,17 +20,20 @@ namespace ArtemisBanking.Core.Aplication.Services
         private readonly IAuthenticationService _authService;
         private readonly IApplicationUserService _userService;
         private readonly IMapper _mapper;
+        private readonly IEmailService _emailService;
 
         public CreditCardService(
             IRepositoryFactory repositoryFactory,
             IAuthenticationService authService,
             IApplicationUserService userService,
-            IMapper mapper)
+            IMapper mapper,
+            IEmailService emailService)
         {
             _repositoryFactory = repositoryFactory;
             _authService = authService;
             _userService = userService;
             _mapper = mapper;
+            _emailService = emailService;
         }
 
         public async Task<CreditCardDto> GetByIdAsync(int id)
@@ -46,6 +50,7 @@ namespace ArtemisBanking.Core.Aplication.Services
 
             var dto = _mapper.Map<CreditCardDto>(card);
             var customer = await _userService.GetByIdAsync(card.CustomerId);
+            dto.CustomerIdentification = customer?.Identification;
             dto.CustomerFullName = customer != null
                 ? $"{customer.FirstName} {customer.LastName}"
                 : null;
@@ -70,6 +75,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             {
                 var dto = _mapper.Map<CreditCardDto>(card);
                 var customer = await _userService.GetByIdAsync(card.CustomerId);
+                dto.CustomerIdentification = customer?.Identification;
                 dto.CustomerFullName = customer != null
                     ? $"{customer.FirstName} {customer.LastName}"
                     : null;
@@ -107,7 +113,7 @@ namespace ArtemisBanking.Core.Aplication.Services
             card.CardNumber = cardNumber;
             card.AdminId = loggedUser.Id!;
             card.CurrentDebit = 0;
-            card.ExpirationDate = DateTime.UtcNow.AddYears(4);
+            card.ExpirationDate = DateTime.UtcNow.AddYears(3);
             card.CVC = hashedCvc;
             card.Status = CreditCardStatus.Active;
             card.CutDay = vm.CutDay;
@@ -148,6 +154,23 @@ namespace ArtemisBanking.Core.Aplication.Services
             card.CreditLimit = newLimit;
             card.CutDay = cutDay;
             await repo.UpdateAsync(card);
+
+            var customer = await _userService.GetByIdAsync(card.CustomerId);
+            var lastFour = card.CardNumber[^4..];
+
+            await _emailService.SendAsync(new EmailRequestDto
+            {
+                To = customer.Email,
+                Subject = $"Límite de tarjeta actualizado — Artemis Banking",
+                BodyLines =
+                [
+                    $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
+                    $"El límite de crédito de tu tarjeta terminada en <strong>{lastFour}</strong> ha sido modificado.",
+                    $"Tu nuevo límite aprobado es: <strong>RD$ {newLimit:N2}</strong>.",
+                    $"Si no reconoces este cambio, comunícate con nosotros de inmediato."
+                ]
+            });
+
         }
 
         public async Task ProcessCutAsync(int id)

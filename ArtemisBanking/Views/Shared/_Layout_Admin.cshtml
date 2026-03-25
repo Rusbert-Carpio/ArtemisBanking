@@ -358,20 +358,128 @@
         }
     </script>
         <script>
-            function filtrar(btn, status) {
-                document.querySelectorAll('.filter-btn')
-                    .forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+        function filtrar(btn, status) {
+            document.querySelectorAll('.filter-btn')
+                .forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
 
-                document.querySelectorAll('tbody tr[data-status]').forEach(row => {
-                    if (status === 'all' || row.dataset.status === status) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
-                });
-            }
+            const cedula = document.getElementById('searchCedula').value.toLowerCase();
+
+            document.querySelectorAll('tbody tr[data-status]').forEach(row => {
+                const statusMatch = status === 'all' || row.dataset.status === status;
+                const cedulaMatch = !cedula || (row.dataset.cedula ?? '').toLowerCase().includes(cedula);
+                row.dataset.filtered = statusMatch && cedulaMatch ? '' : 'hidden';
+            });
+
+            currentPage = 1;
+            renderPage();
+        }
+
+        function buscarCedula(val) {
+            const activeFilter = document.querySelector('.filter-btn.active')?.dataset.filter ?? 'all';
+            const cedula = val.toLowerCase();
+
+            document.querySelectorAll('tbody tr[data-status]').forEach(row => {
+                const statusMatch = activeFilter === 'all' || row.dataset.status === activeFilter;
+                const cedulaMatch = !cedula || (row.dataset.cedula ?? '').toLowerCase().includes(cedula);
+                row.dataset.filtered = statusMatch && cedulaMatch ? '' : 'hidden';
+            });
+
+            currentPage = 1;
+            renderPage();
+        }
         </script>
+
+    <script>
+        const perPage = 20;
+        let currentPage = 1;
+
+        function getVisibleRows() {
+            return Array.from(document.querySelectorAll('tbody tr[data-status]'))
+                .filter(r => r.dataset.filtered !== 'hidden');
+        }
+
+        function renderPage() {
+            const rows = getVisibleRows();
+            const total = rows.length;
+            const totalPages = Math.max(1, Math.ceil(total / perPage));
+            if (currentPage > totalPages) currentPage = 1;
+
+            const start = (currentPage - 1) * perPage;
+            const end   = start + perPage;
+
+            // Ocultar todas primero
+            document.querySelectorAll('tbody tr[data-status]')
+                .forEach(r => r.style.display = 'none');
+
+            // Mostrar solo las de la página actual
+            rows.forEach((row, i) => {
+                row.style.display = i >= start && i < end ? '' : 'none';
+            });
+
+            // Info
+            document.getElementById('pag-info').textContent = total > 0
+                ? `Mostrando ${Math.min(start + 1, total)}–${Math.min(end, total)} de ${total}`
+                : '';
+
+            // Páginas
+            const pagesEl = document.getElementById('pag-pages');
+            pagesEl.innerHTML = '';
+            if (totalPages <= 0) return;
+
+            const prev = document.createElement('li');
+            prev.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+            prev.innerHTML = `<a class="page-link" href="#">&laquo;</a>`;
+            prev.addEventListener('click', e => {
+                e.preventDefault();
+                if (currentPage > 1) { currentPage--; renderPage(); }
+            });
+            pagesEl.appendChild(prev);
+
+            for (let p = 1; p <= totalPages; p++) {
+                const li = document.createElement('li');
+                li.className = `page-item ${p === currentPage ? 'active' : ''}`;
+                li.innerHTML = `<a class="page-link" href="#">${p}</a>`;
+                if (p === currentPage)
+                    li.querySelector('a').style.cssText =
+                        'background:#0f2847; border-color:#0f2847; color:#fff;';
+                li.addEventListener('click', e => {
+                    e.preventDefault();
+                    currentPage = p;
+                    renderPage();
+                });
+                pagesEl.appendChild(li);
+            }
+
+            const next = document.createElement('li');
+            next.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+            next.innerHTML = `<a class="page-link" href="#">&raquo;</a>`;
+            next.addEventListener('click', e => {
+                e.preventDefault();
+                if (currentPage < totalPages) { currentPage++; renderPage(); }
+            });
+            pagesEl.appendChild(next);
+        }
+
+        function filtrar(btn, status) {
+            document.querySelectorAll('.filter-btn')
+                .forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('tbody tr[data-status]').forEach(row => {
+                if (status === 'all' || row.dataset.status === status) {
+                    delete row.dataset.filtered;
+                } else {
+                    row.dataset.filtered = 'hidden';
+                }
+            });
+
+            currentPage = 1;
+            renderPage();
+        }
+
+        renderPage();
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

@@ -1,5 +1,6 @@
 ﻿using ArtemisBanking.Core.Aplication.Dtos.Loan;
 using ArtemisBanking.Core.Aplication.Interfaces;
+using ArtemisBanking.Core.Aplication.Interfaces.ICustomer;
 using ArtemisBanking.Core.Aplication.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,13 +13,16 @@ namespace ArtemisBanking.Areas.Controllers.Admin
     {
         private readonly ILoanService _loanService;
         private readonly IApplicationUserService _userService;
+        private readonly ICustomerDebtService _customerDebtService;
 
         public LoanController(
             ILoanService loanService,
-            IApplicationUserService userService)
+            IApplicationUserService userService,
+            ICustomerDebtService customerDebtService)
         {
             _loanService = loanService;
             _userService = userService;
+            _customerDebtService = customerDebtService;
         }
 
         private const string IndexView = "~/Views/Areas/Admin/Loan/Index.cshtml";
@@ -26,6 +30,7 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         private const string EditView = "~/Views/Areas/Admin/Loan/Edit.cshtml";
         private const string DetailView = "~/Views/Areas/Admin/Loan/Detail.cshtml";
         private const string PayView = "~/Views/Areas/Admin/Loan/Pay.cshtml";
+        private const string SelectCustomerView = "~/Views/Areas/Admin/Loan/SelectClient.cshtml";
 
         [HttpGet]
         public async Task<IActionResult> Index()
@@ -40,6 +45,30 @@ namespace ArtemisBanking.Areas.Controllers.Admin
                 TempData["Error"] = ex.Message;
                 return View(IndexView, new List<LoanDto>());
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> SelectCustomer()
+        {
+            var result = await _customerDebtService.GetCustomerDebtsAsync();
+
+            ViewBag.Customers = result.Customers;
+            ViewBag.CustomerDebts = result.CustomerDebts;
+            ViewBag.SystemAverage = result.SystemAverage;
+
+            return View(SelectCustomerView);
+        }
+
+        [HttpPost]
+        public IActionResult SelectCustomer(string customerId)
+        {
+            if (string.IsNullOrEmpty(customerId))
+            {
+                TempData["Error"] = "Debe seleccionar un cliente.";
+                return RedirectToAction(nameof(SelectCustomer));
+            }
+
+            return RedirectToAction(nameof(Create), new { customerId });
         }
 
         [HttpGet]
@@ -61,14 +90,23 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         }
 
         [HttpGet]
-        public async Task<IActionResult> Create()
+        public async Task<IActionResult> Create(string customerId)
         {
-            var customers = await _userService.GetAllActiveAsync();
-            ViewBag.Customers = customers
-                .Where(u => u.UserType == "Customer")
-                .ToList();
+            if (string.IsNullOrEmpty(customerId))
+                return RedirectToAction(nameof(SelectCustomer));
 
-            return View(CreateView, new LoanViewModel());
+            var customer = await _userService.GetByIdAsync(customerId);
+
+            if (customer == null)
+                return RedirectToAction(nameof(SelectCustomer));
+
+            var vm = new LoanViewModel
+            {
+                CustomerId = customerId,
+                CustomerFullName = $"{customer.FirstName} {customer.LastName}"
+            };
+
+            return View(CreateView, vm);
         }
 
         [HttpPost]
@@ -76,7 +114,6 @@ namespace ArtemisBanking.Areas.Controllers.Admin
         {
             if (!ModelState.IsValid)
             {
-                await ReloadCustomers();
                 return View(CreateView, vm);
             }
 
@@ -104,7 +141,6 @@ namespace ArtemisBanking.Areas.Controllers.Admin
                             $"La deuda resultante superaría el promedio del sistema " +
                             $"(RD${riskCheck.SystemAverageDebt:N2}). Confirme para continuar.");
 
-                    await ReloadCustomers();
                     return View(CreateView, vm);
                 }
 
@@ -115,7 +151,6 @@ namespace ArtemisBanking.Areas.Controllers.Admin
             catch (Exception ex)
             {
                 ModelState.AddModelError(string.Empty, ex.Message);
-                await ReloadCustomers();
                 return View(CreateView, vm);
             }
         }

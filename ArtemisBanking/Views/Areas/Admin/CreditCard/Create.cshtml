@@ -1,65 +1,63 @@
 ﻿@model ArtemisBanking.Core.Aplication.ViewModels.CreditCardViewModel
 @{
-    ViewData["Title"] = "Nueva Tarjeta de Crédito";
-    var customers = ViewBag.Customers as
-        List<ArtemisBanking.Core.Aplication.Dtos.User.ApplicationUserDto> ?? new();
+    ViewData["Title"] = "Configurar Tarjeta";
 }
 
 <div class="d-flex align-items-center gap-2 mb-4">
-    <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+    <a asp-area="Admin" asp-controller="CreditCard" asp-action="Create"
        class="btn btn-sm btn-light" style="border-radius:8px;">
         <i class="bi bi-arrow-left"></i>
     </a>
     <div>
-        <h5 class="fw-bold mb-0" style="color:#0f2847">Nueva Tarjeta de Crédito</h5>
-        <small class="text-muted">El número y CVC se generan automáticamente</small>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Configurar Tarjeta</h5>
+        <small class="text-muted">Define el límite de crédito para la tarjeta</small>
     </div>
 </div>
 
 <div class="row justify-content-center">
-    <div class="col-lg-6">
+    <div class="col-lg-5">
         <div class="card">
             <div class="card-header d-flex align-items-center gap-2">
                 <i class="bi bi-credit-card" style="color:#c9a84c"></i>
-                Información de la Tarjeta
+                Datos de la Tarjeta
             </div>
             <div class="card-body p-4">
 
                 @if (!ViewData.ModelState.IsValid)
                 {
                     <div class="alert alert-danger alert-dismissible fade show"
-                         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+                         style="border-radius:10px; border:none;
+                                    background:#fee2e2; color:#991b1b;">
                         <i class="bi bi-exclamation-circle me-2"></i>
-                        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                        @foreach (var error in ViewData.ModelState.Values
+                                            .SelectMany(v => v.Errors))
                         {
                             <div>@error.ErrorMessage</div>
                         }
-                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        <button type="button" class="btn-close"
+                                data-bs-dismiss="alert"></button>
                     </div>
                 }
 
-                <form asp-area="Admin" asp-controller="CreditCard"
-                      asp-action="Create" method="post">
-                    @Html.AntiForgeryToken()
+                <div class="p-3 mb-4"
+                     style="background:#f8fafc; border-radius:10px;
+                            border:1px solid #e2e8f0;">
+                    <p class="text-muted mb-1"
+                       style="font-size:0.72rem; text-transform:uppercase;
+                              letter-spacing:.5px;">
+                        Cliente Seleccionado
+                    </p>
+                    <p class="fw-semibold mb-0" style="color:#0f2847;">
+                        @Model.CustomerFullName
+                    </p>
+                </div>
 
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold"
-                               style="color:#0f2847; font-size:0.82rem;
-                                      text-transform:uppercase; letter-spacing:.5px;">
-                            Cliente
-                        </label>
-                        <select asp-for="CustomerId" class="form-select"
-                                style="border-radius:8px;">
-                            <option value="">Selecciona un cliente...</option>
-                            @foreach (var customer in customers)
-                            {
-                                <option value="@customer.Id">
-                                    @customer.FirstName @customer.LastName
-                                </option>
-                            }
-                        </select>
-                        <span asp-validation-for="CustomerId" class="text-danger small"></span>
-                    </div>
+                <form asp-area="Admin" asp-controller="CreditCard"
+                      asp-action="AssignCard" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="CustomerId" />
+                    <input type="hidden" asp-for="CustomerFullName" />
+                    <input type="hidden" asp-for="CutDay" value="1" />
 
                     <div class="mb-4">
                         <label asp-for="CreditLimit" class="form-label fw-semibold"
@@ -73,55 +71,42 @@
                                          color:#64748b; font-size:0.85rem;">
                                 RD$
                             </span>
-                            <input asp-for="CreditLimit" class="form-control" type="number"
-                                   min="1" step="0.01" placeholder="0.00"
+                            <input asp-for="CreditLimit" class="form-control"
+                                   type="number" min="1" step="0.01"
+                                   placeholder="0.00"
                                    style="border-radius:0 8px 8px 0;" />
                         </div>
-                        <span asp-validation-for="CreditLimit" class="text-danger small"></span>
+                        <span asp-validation-for="CreditLimit"
+                              class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-4">
-                        <label asp-for="CutDay" class="form-label fw-semibold"
-                               style="color:#0f2847; font-size:0.82rem;
-                                text-transform:uppercase; letter-spacing:.5px;">
-                            Día de Corte
-                        </label>
-                        <select asp-for="CutDay" class="form-select" style="border-radius:8px;">
-                            <option value="">Selecciona el día...</option>
-                            @foreach (var day in new[] { 1, 5, 10, 15, 20, 25, 28 })
-                            {
-                                <option value="@day">Día @day de cada mes</option>
-                            }
-                        </select>
-                        <small class="text-muted">
-                            El corte se procesará automáticamente en la fecha seleccionada.
-                            45 días después será la fecha límite de pago.
-                        </small>
-                        <span asp-validation-for="CutDay" class="text-danger small"></span>
-                    </div>
-
-                    <div class="mb-4 p-3"
-                         style="background:#f8fafc; border-radius:10px; border:1px solid #e2e8f0;">
-                        <p class="fw-semibold mb-1" style="color:#0f2847; font-size:0.85rem;">
-                            <i class="bi bi-info-circle me-1" style="color:#c9a84c"></i>
+                    <div class="p-3 mb-4"
+                         style="background:#f8fafc; border-radius:10px;
+                                border:1px solid #e2e8f0;">
+                        <p class="fw-semibold mb-1"
+                           style="color:#0f2847; font-size:0.85rem;">
+                            <i class="bi bi-info-circle me-1"
+                               style="color:#c9a84c"></i>
                             Generado automáticamente
                         </p>
                         <p class="text-muted mb-0" style="font-size:0.82rem;">
-                            El número de tarjeta (16 dígitos), CVC y fecha de vencimiento
-                            se generan automáticamente. El CVC se mostrará
-                            <strong>una sola vez</strong> al crear la tarjeta.
+                            Número (16 dígitos), CVC y vencimiento
+                            (3 años) se generan automáticamente.
+                            El CVC se mostrará <strong>una sola vez</strong>.
                         </p>
                     </div>
 
-                    <div class="d-flex justify-content-end gap-2 pt-2"
+                    <div class="d-flex justify-content-between gap-2 pt-2"
                          style="border-top:1px solid #f1f5f9;">
-                        <a asp-area="Admin" asp-controller="CreditCard" asp-action="Index"
+                        <a asp-area="Admin" asp-controller="CreditCard"
+                           asp-action="Create"
                            class="btn btn-light" style="border-radius:8px;">
-                            Cancelar
+                            Volver al listado de clientes
                         </a>
                         <button type="submit" class="btn"
-                                style="background:#0f2847; color:#fff; border-radius:8px;">
-                            <i class="bi bi-check-lg me-1"></i> Crear Tarjeta
+                                style="background:#0f2847; color:#fff;
+                                       border-radius:8px;">
+                            <i class="bi bi-check-lg me-1"></i> Asignar
                         </button>
                     </div>
 
