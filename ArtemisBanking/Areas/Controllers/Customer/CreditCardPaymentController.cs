@@ -55,47 +55,22 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return View(CreateView, vm);
             }
 
-            TempData["OriginAccountNumber"] = result.Data.OriginAccountNumber;
-            TempData["CreditCardNumber"] = result.Data.CreditCardNumber;
-            TempData["Amount"] = result.Data.Amount.ToString();
-            TempData["CurrentDebit"] = result.Data.CurrentDebit.ToString();
-            TempData["CreditLimit"] = result.Data.CreditLimit.ToString();
-            TempData["CardHolderInfo"] = result.Data.CardHolderInfo;
-
             return View(ConfirmView, result.Data);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Confirm()
+        public async Task<IActionResult> Confirm(CustomerCreditCardPaymentViewModel vm)
         {
             ViewData["Title"] = "Confirmar Pago de Tarjeta";
 
-            var originAccountNumber = TempData["OriginAccountNumber"]?.ToString();
-            var creditCardNumber = TempData["CreditCardNumber"]?.ToString();
-            var amountText = TempData["Amount"]?.ToString();
-            var currentDebitText = TempData["CurrentDebit"]?.ToString();
-            var creditLimitText = TempData["CreditLimit"]?.ToString();
-            var cardHolderInfo = TempData["CardHolderInfo"]?.ToString();
-
-            if (string.IsNullOrWhiteSpace(originAccountNumber) ||
-                string.IsNullOrWhiteSpace(creditCardNumber) ||
-                string.IsNullOrWhiteSpace(amountText) ||
-                !decimal.TryParse(amountText, out decimal amount))
+            if (string.IsNullOrWhiteSpace(vm.OriginAccountNumber) ||
+                string.IsNullOrWhiteSpace(vm.CreditCardNumber) ||
+                vm.Amount <= 0)
             {
                 TempData["ErrorMessage"] = "No se encontró un pago pendiente de confirmar.";
                 return RedirectToAction(nameof(Create));
             }
-
-            var vm = new CustomerCreditCardPaymentViewModel
-            {
-                OriginAccountNumber = originAccountNumber,
-                CreditCardNumber = creditCardNumber,
-                Amount = amount,
-                CurrentDebit = decimal.TryParse(currentDebitText, out decimal currentDebit) ? currentDebit : 0,
-                CreditLimit = decimal.TryParse(creditLimitText, out decimal creditLimit) ? creditLimit : 0,
-                CardHolderInfo = cardHolderInfo ?? string.Empty
-            };
 
             var result = await _customerCreditCardPaymentService.ConfirmAsync(vm);
 

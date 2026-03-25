@@ -55,7 +55,7 @@ namespace ArtemisBanking.Areas.Controllers.Customer
                 return View(CreateView, vm);
             }
 
-            TempData["OriginAccountNumber"] = result.Data.DestinationAccountNumber;
+            TempData["DestinationAccountNumber"] = result.Data.DestinationAccountNumber;
             TempData["CreditCardNumber"] = result.Data.CreditCardNumber;
             TempData["Amount"] = result.Data.Amount.ToString();
             TempData["CurrentDebit"] = result.Data.CurrentDebit.ToString();
