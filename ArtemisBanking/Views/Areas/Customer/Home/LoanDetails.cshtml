@@ -4,100 +4,159 @@
     ViewData["Title"] = "Detalle de Préstamo";
 }
 
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="mb-1">Detalle de Préstamo</h2>
-            <p class="text-muted mb-0">Consulta el estado general y las cuotas de tu préstamo.</p>
-        </div>
-        <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-secondary">
-            Volver
-        </a>
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4">
+    <div>
+        <h2 class="fw-bold mb-1" style="color:#0f2847;">Detalle de Préstamo</h2>
+        <p class="text-muted mb-0">Consulta el estado general y las cuotas de tu préstamo.</p>
     </div>
 
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Información general</h5>
+    <a asp-area="Customer"
+       asp-controller="Home"
+       asp-action="Index"
+       class="btn btn-light border"
+       style="border-radius:10px; min-width:110px;">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<div class="card border-0 shadow-sm mb-4" style="border-radius:18px; overflow:hidden;">
+    <div class="card-header border-0 py-3"
+         style="background:linear-gradient(135deg, #0f2847 0%, #1f6feb 100%); color:white;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-bank2"></i>
+            <h5 class="mb-0 fw-semibold">Información general</h5>
         </div>
-        <div class="card-body">
-            <div class="row g-3">
-                <div class="col-md-3">
-                    <strong>Número:</strong>
-                    <div>@Model.Loan.LoanNumber</div>
+    </div>
+
+    <div class="card-body p-4" style="background:#ffffff;">
+        <div class="row g-3">
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Número</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.LoanNumber</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Capital:</strong>
-                    <div>@Model.Loan.Capital.ToString("C")</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Capital</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.Capital.ToString("C")</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Pago mensual:</strong>
-                    <div>@Model.Loan.MonthlyMayment.ToString("C")</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Pago mensual</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.MonthlyMayment.ToString("C")</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Tasa:</strong>
-                    <div>@Model.Loan.InterestRate %</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Tasa</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.InterestRate %</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Plazo:</strong>
-                    <div>@Model.Loan.TermInMonths meses</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Plazo</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.TermInMonths meses</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Total a pagar:</strong>
-                    <div>@Model.Loan.TotalAmountToPay.ToString("C")</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Total a pagar</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.TotalAmountToPay.ToString("C")</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Cuotas pagadas:</strong>
-                    <div>@Model.Loan.PaidInstallments / @Model.Loan.TotalInstallments</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Cuotas pagadas</small>
+                    <div class="fw-semibold fs-5" style="color:#0f2847;">@Model.Loan.PaidInstallments / @Model.Loan.TotalInstallments</div>
                 </div>
-                <div class="col-md-3">
-                    <strong>Pendiente:</strong>
-                    <div>@Model.Loan.PendingAmount.ToString("C")</div>
+            </div>
+
+            <div class="col-md-3 col-sm-6">
+                <div class="p-3 h-100" style="background:#f8fafc; border-radius:14px;">
+                    <small class="text-muted d-block mb-1">Pendiente</small>
+                    <div class="fw-semibold fs-5" style="color:#dc3545;">@Model.Loan.PendingAmount.ToString("C")</div>
                 </div>
             </div>
         </div>
     </div>
+</div>
 
-    <div class="card shadow-sm border-0">
-        <div class="card-header bg-dark text-white">
-            <h5 class="mb-0">Cuotas</h5>
+<div class="card border-0 shadow-sm" style="border-radius:18px; overflow:hidden;">
+    <div class="card-header border-0 py-3"
+         style="background:#0f172a; color:white;">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar-check"></i>
+            <h5 class="mb-0 fw-semibold">Cuotas</h5>
         </div>
-        <div class="card-body">
-            @if (Model.Installments == null || !Model.Installments.Any())
-            {
-                <p class="text-muted mb-0">Este préstamo no posee cuotas registradas.</p>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table table-striped align-middle mb-0">
-                        <thead>
-                            <tr>
-                                <th>Vencimiento</th>
-                                <th>Monto</th>
-                                <th>Capital</th>
-                                <th>Interés</th>
-                                <th>Balance restante</th>
-                                <th>Mora</th>
-                                <th>Pagada</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model.Installments)
-                            {
-                                <tr>
-                                    <td>@item.DueDate.ToString("dd/MM/yyyy")</td>
-                                    <td>@item.PaymentAmount.ToString("C")</td>
-                                    <td>@item.PrincipalPaid.ToString("C")</td>
-                                    <td>@item.InterestPaid.ToString("C")</td>
-                                    <td>@item.BalanceAfter.ToString("C")</td>
-                                    <td>@(item.IsLate ? "Sí" : "No")</td>
-                                    <td>@(item.IsPaid ? "Sí" : "No")</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+    </div>
+
+    <div class="card-body p-0">
+        @if (Model.Installments == null || !Model.Installments.Any())
+        {
+            <div class="p-4">
+                <div class="alert alert-light border mb-0" style="border-radius:14px;">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Este préstamo no posee cuotas registradas.
                 </div>
-            }
-        </div>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead style="background:#f8fafc;">
+                        <tr>
+                            <th class="px-4 py-3">Vencimiento</th>
+                            <th class="px-3 py-3">Monto</th>
+                            <th class="px-3 py-3">Capital</th>
+                            <th class="px-3 py-3">Interés</th>
+                            <th class="px-3 py-3">Balance restante</th>
+                            <th class="px-3 py-3 text-center">Mora</th>
+                            <th class="px-4 py-3 text-center">Pagada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Installments)
+                        {
+                            <tr>
+                                <td class="px-4 py-3">@item.DueDate.ToString("dd/MM/yyyy")</td>
+                                <td class="px-3 py-3 fw-semibold">@item.PaymentAmount.ToString("C")</td>
+                                <td class="px-3 py-3">@item.PrincipalPaid.ToString("C")</td>
+                                <td class="px-3 py-3">@item.InterestPaid.ToString("C")</td>
+                                <td class="px-3 py-3">@item.BalanceAfter.ToString("C")</td>
+                                <td class="px-3 py-3 text-center">
+                                    @if (item.IsLate)
+                                    {
+                                        <span class="badge rounded-pill text-bg-danger px-3 py-2">Sí</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill text-bg-success px-3 py-2">No</span>
+                                    }
+                                </td>
+                                <td class="px-4 py-3 text-center">
+                                    @if (item.IsPaid)
+                                    {
+                                        <span class="badge rounded-pill text-bg-primary px-3 py-2">Sí</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge rounded-pill text-bg-secondary px-3 py-2">No</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
     </div>
 </div>

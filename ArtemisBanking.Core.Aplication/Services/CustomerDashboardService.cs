@@ -205,9 +205,12 @@ namespace ArtemisBanking.Core.Aplication.Services
                 return new List<CustomerAccountTransactionViewModel>();
 
             return transactions
-                .Where(t => !t.IsDeleted &&
-                       (t.OriginId == savingAccountId ||
-                        t.DestinationAccountId == savingAccountId))
+                .Where(t =>
+                    !t.IsDeleted &&
+                    (
+                        (t.OriginId == savingAccountId && t.MovementType == Core.Domain.Common.Enum.MovementType.Debit) ||
+                        (t.DestinationAccountId == savingAccountId && t.MovementType == Core.Domain.Common.Enum.MovementType.Credit)
+                    ))
                 .OrderByDescending(t => t.CreatedDate)
                 .Select(t => new CustomerAccountTransactionViewModel
                 {
