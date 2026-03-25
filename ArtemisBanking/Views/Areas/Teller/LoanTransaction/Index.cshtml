@@ -6,77 +6,82 @@
     Layout = "~/Views/Shared/_Layout_Teller.cshtml";
 }
 
+<div class="d-flex align-items-center gap-2 mb-4">
+    <a asp-area="Teller" asp-controller="Home" asp-action="Index"
+           class="btn btn-sm btn-light" style="border-radius:8px;">
+        <i class="bi bi-arrow-left"></i>
+    </a>
+    <div>
+        <h5 class="fw-bold mb-0" style="color:#0f2847">Pago de Préstamo</h5>
+        <small class="text-muted">Complete los campos para procesar el pago</small>
+    </div>
+</div>
+
+@if (TempData["ErrorMessages"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show"
+         style="border-radius:10px; border:none; background:#fee2e2; color:#991b1b;">
+        <i class="bi bi-exclamation-circle me-2"></i>@TempData["ErrorMessages"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-5">
-
-        @if (TempData["ErrorMessages"] != null)
-        {
-            <div class="alert alert-danger alert-dismissible fade show mb-4" role="alert">
-                <i class="bi bi-exclamation-circle me-2"></i> @TempData["ErrorMessages"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <i class="bi bi-bank" style="color:#c9a84c"></i>
+                Registrar Pago
             </div>
-        }
-
-        <div class="card" style="border-radius: 16px;">
-
-            <div class="card-header px-4 py-4" style="border-radius: 16px 16px 0 0;">
-                <h5 class="fw-bold mb-1">Pago de Préstamo</h5>
-                <p class="text-muted small mb-0">Complete los campos para procesar el pago</p>
-            </div>
-
-            <div class="card-body px-4 py-4">
+            <div class="card-body p-4">
                 <form asp-action="Index" method="post">
 
                     <div class="mb-4">
-                        <label asp-for="OriginAccountNumber" class="form-label fw-semibold text-muted small text-uppercase">
+                        <label asp-for="OriginAccountNumber" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;">
                             Cuenta de Origen
                         </label>
-                        <div class="input-group">
-                             <input asp-for="OriginAccountNumber"
-                                   class="form-control"
-                                   placeholder="Ingrese el número de cuenta" />
-                        </div>
+                        <input asp-for="OriginAccountNumber" class="form-control"
+                               placeholder="Ingrese el número de cuenta" style="border-radius:8px;" />
                         <span asp-validation-for="OriginAccountNumber" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="LoanNumber" class="form-label fw-semibold text-muted small text-uppercase">
+                        <label asp-for="LoanNumber" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;">
                             Número de Préstamo
                         </label>
-                        <div class="input-group">
-                            <input asp-for="LoanNumber"
-                                   class="form-control"
-                                   placeholder="Ingrese el número de préstamo" />
-                        </div>
+                        <input asp-for="LoanNumber" class="form-control"
+                               placeholder="Ingrese el número de préstamo" style="border-radius:8px;" />
                         <span asp-validation-for="LoanNumber" class="text-danger small"></span>
                     </div>
 
-                    <div class="mb-5">
-                        <label asp-for="Amount" class="form-label fw-semibold text-muted small text-uppercase">
+                    <div class="mb-4">
+                        <label asp-for="Amount" class="form-label fw-semibold"
+                               style="color:#0f2847; font-size:0.82rem; text-transform:uppercase; letter-spacing:.5px;">
                             Monto a Pagar
                         </label>
-                        <div class="input-group">
-                            <input asp-for="Amount"
-                                   class="form-control"
-                                   type="number"
-                                   min="0.01"
-                                   step="0.01"
-                                   placeholder="0.00" />
-                        </div>
+                        <input asp-for="Amount" class="form-control" type="number"
+                               min="0.01" step="0.01" placeholder="0.00" style="border-radius:8px;" />
                         <span asp-validation-for="Amount" class="text-danger small"></span>
                     </div>
 
-                    <div class="d-flex flex-column gap-2">
-                        <button type="submit" class="btn btn-success py-3 fw-semibold">
-                            Continuar
-                        </button>
+                    <div class="d-flex justify-content-end gap-2 pt-2" style="border-top:1px solid #f1f5f9;">
                         <a asp-area="Teller" asp-controller="Home" asp-action="Index"
-                               class="btn btn-warning py-3 fw-semibold">
-                            Volver al Inicio
+                               class="btn btn-light" style="border-radius:8px;">
+                            Cancelar
                         </a>
+                        <button type="submit" class="btn"
+                                style="background:#0f2847; color:#fff; border-radius:8px;">
+                            <i class="bi bi-arrow-right-circle me-1"></i> Continuar
+                        </button>
                     </div>
                 </form>
             </div>
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

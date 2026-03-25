@@ -159,7 +159,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     throw new Exception("El monto no es válido");
                 }
 
-                var customer = await _userService.GetByIdAsync(account.CustomerId);
+                var customer = await _userService.GetByIdAsync(account.CustomerId ?? "");
 
                 if (customer == null)
                 {
@@ -281,7 +281,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     throw new Exception("El importe excede el saldo disponible.");
                 }
 
-                var customer = await _userService.GetByIdAsync(card.CustomerId);
+                var customer = await _userService.GetByIdAsync(card.CustomerId ?? "");
 
                 return new CreditCardPaymentConfirmationDto
                 {
@@ -413,7 +413,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                     throw new Exception("El importe excede el saldo disponible.");
                 }
 
-                var customerResponse = await _userService.GetByIdAsync(loan.CustomerId);
+                var customerResponse = await _userService.GetByIdAsync(loan?.CustomerId ?? "");
 
                 return new ConfirmLoanPaymentDto
                 {
@@ -515,13 +515,13 @@ namespace ArtemisBanking.Core.Aplication.Services
 
                 await SaveTransactionAsync(transaction);
 
-                var customer = await _userService.GetByIdAsync(loan.CustomerId ?? "");
+                var customer = await _userService.GetByIdAsync(loan?.CustomerId ?? "");
                 var lastFourDigits = dto.OriginAccountNumber[^4..];
 
                 await _emailService.SendAsync(new EmailRequestDto
                 {
                     To = customer.Email,
-                    Subject = $"Pago realizado al préstamo {loan.LoanNumber}",
+                    Subject = $"Pago realizado al préstamo {loan?.LoanNumber}",
                     BodyLines =
                     [
                         $"Estimado/a <strong>{customer.FirstName} {customer.LastName}</strong>,",
@@ -579,7 +579,7 @@ namespace ArtemisBanking.Core.Aplication.Services
                 }
 
                 var customerResponse = await _userService
-                    .GetByIdAsync(destinationAccount.CustomerId);
+                    .GetByIdAsync(destinationAccount.CustomerId ?? "");
 
                 return new ConfirmTransferToThirdPartyDto
                 {
@@ -627,31 +627,15 @@ namespace ArtemisBanking.Core.Aplication.Services
                     DestinationAccountId = destinationAccount.Id,
                     Amount = dto.Amount,
                     MovementType = MovementType.Debit,
-                    OperationType = OperationType.BetweenAccounts,
+                    OperationType = OperationType.TransferToThird,
                     CreatedDate = DateTime.Now,
                     Status = TransactionStatus.Approved,
                     CreatedById = loggedUser.Id ?? "",
                     Origin = originAccount.AccountId.ToString(),
-                    Beneficiary = destinationAccount.AccountId.ToString(),
+                    Beneficiary = destinationAccount.AccountId.ToString()                    
                 };
 
                 await SaveTransactionAsync(debitTransaction);
-
-                AccountTransaction creditTransaction = new()
-                {
-                    OriginId = originAccount.Id,
-                    DestinationAccountId = destinationAccount.Id,
-                    Amount = dto.Amount,
-                    MovementType = MovementType.Credit,
-                    OperationType = OperationType.BetweenAccounts,
-                    CreatedDate = DateTime.Now,
-                    Status = TransactionStatus.Approved,
-                    CreatedById = loggedUser.Id ?? "",
-                    Origin = originAccount.AccountId.ToString(),
-                    Beneficiary = destinationAccount.AccountId.ToString(),
-                };
-
-                await SaveTransactionAsync(creditTransaction);
 
                 var lastFourDigitsOrigin = dto.OriginAccountNumber[^4..];
                 var lastFourDigitsDestination = dto.DestinationAccountNumber[^4..];

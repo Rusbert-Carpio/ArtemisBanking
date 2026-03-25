@@ -9,7 +9,7 @@ namespace ArtemisBanking.Core.Domain.Entities
         public int Id { get; set; }
 
         public int? DestinationAccountId { get; set; }
-        public int OriginId { get; set; }
+        public int? OriginId { get; set; }
         public int? BankLoanId { get; set; }
         public int? CreditCardId { get; set; }
 

@@ -10,6 +10,7 @@
         Deposit,
         Withdrawal,
         BetweenAccounts,
-        CashAdvance
+        CashAdvance,
+        TransferToThird
     }
 }
