@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace ArtemisBanking.Infrastructure.Identity.Migrations
 {
     [DbContext(typeof(IdentityDbContext))]
-    [Migration("20260323045908_InitialIdentity")]
+    [Migration("20260324170350_InitialIdentity")]
     partial class InitialIdentity
     {
         /// <inheritdoc />
